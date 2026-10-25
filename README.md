@@ -19,7 +19,7 @@ iPhone・PCで使う個人用の食事・栄養管理アプリ。Web初期版を
 
 **公開状況（2026年10月26日 JST）:** Web版・Supabase DBは本番配置済み。本人向け招待メールを送信済みです。一般新規登録・匿名ログインは無効。パスワードは本人がメールのリンクから設定します。リンクが期限切れならログイン画面の「パスワードを忘れた方」から再発行できます。
 
-**残作業:** 本人ログイン後の食事登録・再読込・iPhone同期、ChatGPTプラグイン作成とOAuth接続承認、自然言語→下書き→Web確認保存の実機E2E確認。OAuthクライアント・許可リストは作成済みですが、ChatGPT側のフォームは未送信です。Macのロックによりブラウザ作業を中断しました。
+**残作業:** 本人ログイン後の食事登録・再読込・iPhone同期、ChatGPTプラグイン作成とOAuth接続承認、自然言語→下書き→Web確認保存の実機E2E確認。OAuthクライアント・許可リストは作成済みで、ChatGPT側のOAuth自動検出も成功しています。初回パスワード設定と接続承認を待っています。
 
 通知、週・月集計、写真、音声、在庫・レシピ、目標の自動提案は今回の実装範囲外です。
 
@@ -98,9 +98,9 @@ Supabase OAuth 2.1 Serverを利用します。公式案内では現在全プラ�
 - Client type: Public、token endpoint auth method: `none`、PKCE S256、scope: `openid`。クライアントシークレットなし。
 - 現在ChatGPTの作成フォームに表示されたcallback: `https://chatgpt.com/connector/oauth/5PEoCco15FPF`。フォームを作り直す場合は表示される値を再確認し、必要ならSupabase側のこのクライアントを更新します。
 - OAuth Serverは有効、Authorization Pathは`/oauth/consent`、動的クライアント登録は無効。ES256の公開署名鍵を確認済み。
-- Custom Access Token Hookは`public.nutrilog_access_token_hook`を選び保存操作済み。保存直後にMacがロックされたため、管理画面の有効表示の最終確認と実際の発行トークンの確認は再開時に行います。関数単体は本番DBで検証済み（対象clientのみresource/scope追加、通常Web claimsは不変）。
+- Custom Access Token Hookは`public.nutrilog_access_token_hook`で有効になっていることを管理画面で確認済み。関数単体は本番DBで検証済み（対象clientのみresource/scope追加、通常Web claimsは不変）。実際の発行トークンの確認は本人のOAuth接続承認後に行います。
 
-ChatGPT側のフォーム入力途中でMacがロックされました。ブラウザを再開しOAuth検出を再試行、上記クライアントIDとスコープを入力してプラグインを作成します。最後に本人がMealWeaveへログインし、表示される権限を確認して接続を承認します。以下は設定の詳細です。
+ChatGPT側でOAuth設定の自動検出に成功し、上記クライアントIDと`openid`スコープを設定しました。追加のプロフィール取得を要求するOIDC連携は無効です。フォームの送信と、本人がMealWeaveへログインして行う接続承認が残っています。以下は設定の詳細です。
 
 1. SupabaseでOAuth Serverを有効化し、非対称JWT署名（ES256/RS256）を使用。Authorization Pathを `/oauth/consent` にします。
 2. ChatGPTのカスタムMCP接続で表示される正確なリダイレクトURIを確認し、Supabaseに専用OAuthクライアントを登録します。MCP URLは `APP_URL/api/mcp`。自動登録の無条件許可は不要です。
