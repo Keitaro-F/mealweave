@@ -1,0 +1,13 @@
+# Upload only the application and build inputs for CLI deployments.
+# Local databases, .env files, tests, and tool state stay on this computer.
+/*
+!src
+!src/**
+!public
+!public/**
+!package.json
+!package-lock.json
+!next.config.ts
+!next-env.d.ts
+!tsconfig.json
+!vercel.json
