@@ -11,7 +11,7 @@ const token = (overrides: Record<string, unknown> = {}) => `test.${Buffer.from(J
   sub: ADMIN_USER_ID, aud: 'authenticated', role: 'authenticated', ...overrides,
 })).toString('base64url')}.test`;
 function request(method = 'POST', body: unknown = { email: 'guest@example.com' }, jwt = token()) {
-  return new Request('https://mealweave-keitaro.vercel.app/api/admin/invitations', {
+  return new Request('https://fuelmetry.vercel.app/api/admin/invitations', {
     method, headers: { authorization: `Bearer ${jwt}`, 'content-type': 'application/json' },
     ...(method === 'POST' ? { body: JSON.stringify(body) } : {}),
   });

@@ -1,7 +1,7 @@
 // Shared by the Next.js proxy and the independently authenticated Edge Function.
 // These are deployment policy values, never caller-provided metadata.
 export const ADMIN_USER_ID = '5995ccc4-aad2-4b1e-b968-f2c6842810af';
-export const INVITATION_REDIRECT_URL = 'https://mealweave-keitaro.vercel.app/auth/password';
+export const INVITATION_REDIRECT_URL = 'https://fuelmetry.vercel.app/auth/password';
 export const INVITATION_FUNCTION_NAME = 'fuelmetry-admin-invitations';
 export const INVITATION_PROJECT_URL = 'https://sskfaeoyoymavwgydxym.supabase.co';
 
