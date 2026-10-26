@@ -44,7 +44,7 @@ export function PasswordSetup() {
     finally { setBusy(false); }
   }
 
-  return <main className="support-shell"><div className="support-brand"><Utensils size={22} />MealWeave</div>
+  return <main className="support-shell"><div className="support-brand"><Utensils size={22} />Fuelmetry</div>
     <section className="support-card support-login">
       <h1>{saved ? 'パスワードを設定しました' : 'パスワードの設定'}</h1>
       {loading && <p role="status">メールのリンクを確認しています…</p>}

@@ -18,7 +18,7 @@ export function DraftReview({ id }: { id: string }) {
     catch (e) { setError(e instanceof Error ? e.message : '保存できませんでした。'); }
     finally { setBusy(false); }
   }
-  return <main className="support-shell"><div className="support-brand"><Utensils size={22} />MealWeave</div><a className="support-back" href="/">← 食事の記録へ</a>
+  return <main className="support-shell"><div className="support-brand"><Utensils size={22} />Fuelmetry</div><a className="support-back" href="/">← 食事の記録へ</a>
     <section className="support-card"><h1>{saved ? '保存しました' : '下書きの確認'}</h1>
     {error && <p className="support-error" role="alert">{error}</p>}
     {!draft && !error && <p role="status">下書きを読み込んでいます…</p>}

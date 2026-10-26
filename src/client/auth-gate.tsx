@@ -43,11 +43,11 @@ export function AuthGate({ children, local = false }: { children: ReactNode; loc
     finally { setBusy(false); }
   }
   if (local && !supabase) return <>{children}</>;
-  if (!ready) return <div className="support-loading" role="status">MealWeave を開いています…</div>;
+  if (!ready) return <div className="support-loading" role="status">Fuelmetry を開いています…</div>;
   if (signedIn) return <><div className="support-session"><LockKeyhole size={12} /><span>プライベートな食事記録</span><button onClick={async () => {
     const result = await supabase!.auth.signOut(); if (result.error) setError('ログアウトできませんでした。');
   }}><LogOut size={13} />ログアウト</button></div>{error && <p role="alert">{error}</p>}{children}</>;
-  return <main className="support-shell"><div className="support-brand"><Utensils size={22} />MealWeave</div>
+  return <main className="support-shell"><div className="support-brand"><Utensils size={22} />Fuelmetry</div>
     <section className="support-card support-login"><h1>ログイン</h1>
     {supabase ? <><form onSubmit={login}>
       <label>メールアドレス<input type="email" autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} required /></label>

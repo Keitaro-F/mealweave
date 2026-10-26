@@ -20,7 +20,7 @@ export function PasswordRecovery() {
     } catch (e) { setError(e instanceof Error ? e.message : '通信できませんでした。接続を確認してください。'); }
     finally { setBusy(false); }
   }
-  return <main className="support-shell"><div className="support-brand"><Utensils size={22} />MealWeave</div>
+  return <main className="support-shell"><div className="support-brand"><Utensils size={22} />Fuelmetry</div>
     <section className="support-card support-login"><h1>パスワードの再設定</h1>
       {sent ? <p role="status">登録済みのメールアドレスであれば、パスワード設定用のメールが届きます。迷惑メールフォルダもご確認ください。届かない場合は、時間をおいてお試しください。</p> : <><p>招待を受け取ったメールアドレスを入力してください。新しいパスワードを設定するためのリンクを送ります。</p>
         <form onSubmit={submit}><label>メールアドレス<input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} maxLength={254} required /></label>

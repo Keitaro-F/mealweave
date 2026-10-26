@@ -81,14 +81,14 @@ export default function NutriLogApp({ chatgptConfigured = false }: { chatgptConf
   }
   async function downloadExport() {
     if (exportBusy) return; setExportBusy(true); setActionError('');
-    try { const data = await apiFetch<unknown>('/api/export'); const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `mealweave-${todayJst()}.json`; a.click(); URL.revokeObjectURL(url); setNotice('記録を書き出しました'); }
+    try { const data = await apiFetch<unknown>('/api/export'); const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `fuelmetry-${todayJst()}.json`; a.click(); URL.revokeObjectURL(url); setNotice('記録を書き出しました'); }
     catch (err) { setActionError(errorMessage(err)); } finally { setExportBusy(false); }
   }
 
   return <div className="app-shell">
     <header className="app-header">
       <div className="header-inner">
-        <Link href="/" className="brand" aria-label="MealWeave ホーム"><Utensils size={21} strokeWidth={1.8} />MealWeave</Link>
+        <Link href="/" className="brand" aria-label="Fuelmetry ホーム"><Utensils size={21} strokeWidth={1.8} />Fuelmetry</Link>
         <nav className="header-nav" aria-label="メインナビゲーション">
           <a className="active" href="#daily-record">記録</a>
           <button className="my-food-nav" onClick={() => setMyFoodsOpen(true)}><BookMarked size={16} />マイ食品</button>

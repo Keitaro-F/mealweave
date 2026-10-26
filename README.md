@@ -1,10 +1,10 @@
-# MealWeave
+# Fuelmetry
 
 iPhone・PCで使う食事・栄養管理アプリ。本人と身内15〜20人での利用を想定し、ユーザーごとに記録を分離します。Web版をVercel Hobby＋Supabase Freeで公開しています。
 
 **本番URL:** https://mealweave-keitaro.vercel.app
 
-名称はMealWeaveへ変更しました。作業フォルダ名、`NUTRILOG_`環境変数、DBの`nutrilog_`識別子は互換性のため維持しています。
+表示名はMealWeaveからFuelmetryへ変更しました。既存の本番URL・GitHubリポジトリ名・クラウドプロジェクト名・OAuth接続先は維持しています。作業フォルダ名、`NUTRILOG_`環境変数、DBの`nutrilog_`識別子も互換性のため維持しています。
 
 ## 実装済み
 
@@ -22,9 +22,9 @@ iPhone・PCで使う食事・栄養管理アプリ。本人と身内15〜20人�
 
 **公開状況（2026年10月26日 JST）:** Web版・Supabase DBは本番配置済み。本人が指定した新しいメールアドレスで、管理画面からアカウントとパスワードを作成し、本人ログインとChatGPTの接続承認まで確認済みです。一般新規登録・匿名ログインは無効。旧招待先の未使用アカウントは残っており、停止は本人承認待ちです。
 
-**メール送信の制限:** 現在はSupabase標準SMTPを使用しており、組織のTeamメンバー以外へは認証メールを送れません。現在のアプリ用アドレスへのパスワード再設定メールは未対応です。一般宛先への送信には別途custom SMTPの設定が必要です。パスワードは本人が管理し、会話やGitには保存しません。
+**メール送信の制限:** 現在はSupabase標準SMTPを使用しており、組織のTeamメンバー以外へは認証メールを送れません。現在のアプリ用アドレスへのパスワード再設定メールは未対応です。送信元候補は`fuelmetry@gmail.com`ですが、所有確認・SMTP設定・送信テストは未完了です。一般宛先への送信には別途custom SMTPの設定が必要です。パスワードは本人が管理し、会話やGitには保存しません。
 
-**ChatGPT連携の確認状況:** OAuth接続、食品検索、下書き作成、Web確認画面は実機確認済み。本人が保存した食事をWeb画面とChatGPTの読取で確認できています。公式ページで使われる`?prompt=`形式で、食事記録用の文章が入った通常Chatの入力欄を直接開けます。プラグインを明示選択しない新規会話からもMealWeaveの読取が呼ばれることを確認しました。個々の会話でツールが選ばれない場合は`@MealWeave`を選ぶ案内を残しています。
+**ChatGPT連携の確認状況:** OAuth接続、食品検索、下書き作成、Web確認画面は実機確認済み。本人が保存した食事をWeb画面とChatGPTの読取で確認できています。公式ページで使われる`?prompt=`形式で、食事記録用の文章が入った通常Chatの入力欄を直接開けます。プラグインを明示選択しない新規会話からもFuelmetryの読取が呼ばれることを確認しました。個々の会話でツールが選ばれない場合は`@Fuelmetry`を選ぶ案内を残しています。
 
 **保存方針（2026年10月26日変更）:** 本人の依頼により、ChatGPTからの通常の食事入力はWeb確認なしの直接保存へ変更。曖昧な分量・日付・訂正対象は会話で確認し、任意の下書きツールも維持します。ChatGPT側の権限確認は独立しています。
 
@@ -94,7 +94,7 @@ Next.js App Router・React・TypeScriptを使用。初期画面は通常のCSS�
 Supabase Free＋Vercel Hobbyを利用しています。有料プラン・追加オプションは契約していません。
 
 - Vercel: `keitaro-fs-projects/mealweave-keitaro`、Node 24、Next.js、関数リージョン`hnd1`。
-- Supabase: 組織`Keitaro Fujita`、新規プロジェクト`MealWeave`（`sskfaeoyoymavwgydxym`）、東京リージョン。
+- Supabase: 組織`Keitaro Fujita`、プロジェクト`MealWeave`（`sskfaeoyoymavwgydxym`）、東京リージョン。
 - `001_nutrilog.sql`〜`003_mcp_direct_save.sql`は適用済み。003は直接保存のRPC許可条件を更新します。本番では専用の一時ユーザーを使ったトランザクションで登録・訂正・再送・競合・所有者分離・OAuthの操作制限を確認し、全変更をROLLBACK済みです。**作成済みDBへ001を再実行しないでください。**
 - 追加migration `20261026035053_my_foods_retention_and_date_range.sql`も本番適用済み。マイ食品・範囲取得・補助データの整理を追加しました。pg_cron 1.6.4と有効な日次ジョブを確認し、整理関数の手動実行も成功。既存食事5件・処理記録9件・下書き2件は維持されています。時刻による初回の自動実行はこれからです。
 - 本番環境変数はVercelに設定済み。`.env.local`はローカル確認用のままです。
@@ -112,12 +112,12 @@ Supabase Free＋Vercel Hobbyを利用しています。有料プラン・追加�
 
 Supabase OAuth 2.1 Serverを利用します。公式案内では現在全プランの無料ベータです。モデルAPIは利用しません。ChatGPTの契約上の利用枠・クラウド無料枠は適用され、今後有料への変更が必要になった場合は本人確認まで停止します。
 
-[ChatGPTのMealWeave接続ページ](https://chatgpt.com/plugins/plugin_asdk_app_6ade918ccaa48191a2259f9c5e2e1aba)で接続済みです。追加の有料APIは使用していません。
+[ChatGPTのFuelmetry接続ページ](https://chatgpt.com/plugins/plugin_asdk_app_6ade918ccaa48191a2259f9c5e2e1aba)で接続済みです。追加の有料APIは使用していません。
 
-1. MealWeaveホームの「ChatGPTで食事を入力」で、記録用の文章が入った入力欄を直接開きます。ホームで選択している日付も文章に入ります。
+1. Fuelmetryホームの「ChatGPTで食事を入力」で、記録用の文章が入った入力欄を直接開きます。ホームで選択している日付も文章に入ります。
 2. 食事区分・食品と分量を続けて入力し、送信します。
 3. ChatGPTの登録成功の返答で完了。食事履歴と日別集計に反映されます。アプリを開いて保存ボタンを押す必要はありません。
-4. ツールが呼ばれない場合は、入力欄で`@MealWeave`を候補から選んで再度依頼します。追加の権限確認がChatGPTに表示された場合はその案内に従います。
+4. ツールが呼ばれない場合は、入力欄で`@Fuelmetry`を候補から選んで再度依頼します。追加の権限確認がChatGPTに表示された場合はその案内に従います。
 
 マイ食品は「このプロテインを『いつものプロテイン』として保存して。1杯30g、栄養表示は…」のように依頼します。その後「いつものプロテイン1杯」で`search_my_foods`から本人の登録食品を探して使えます。複数候補・未登録・分量不明の場合は会話で確認します。「食べた」という入力だけでマイ食品の基準を勝手に更新しません。
 
@@ -134,7 +134,7 @@ Supabase OAuth 2.1 Serverを利用します。公式案内では現在全プラ�
 - OAuth Serverは有効、Authorization Pathは`/oauth/consent`、動的クライアント登録は無効。ES256の公開署名鍵を確認済み。
 - Custom Access Token Hookは`public.nutrilog_access_token_hook`で有効になっていることを管理画面で確認済み。関数単体は本番DBで検証済み（対象clientのみresource/scope追加、通常Web claimsは不変）。本人のOAuth接続後、ChatGPTから認証付きMCPツールを呼び出して食品検索・下書き作成に成功しました。トークンそのものは取得・記載していません。
 
-ChatGPT側でOAuth設定の自動検出に成功し、上記クライアントIDと`openid`スコープを設定しました。追加のプロフィール取得を要求するOIDC連携は無効です。本人の依頼に基づいてMealWeave認可画面で接続を承認し、ChatGPTへの復帰と初期4ツールの一覧表示を確認しました。直接保存版ではregister_meal/update_mealを追加した6ツールになります。通常会話での食品検索・下書き作成・Web確認URL生成と、本人アカウントによるWeb確認画面の表示まで確認済みです。保存済み食事の表示は確認できています。別端末/iPhone実機での利用は未実測です。以下は再設定時の詳細です。
+ChatGPT側でOAuth設定の自動検出に成功し、上記クライアントIDと`openid`スコープを設定しました。追加のプロフィール取得を要求するOIDC連携は無効です。本人の依頼に基づいてFuelmetry認可画面で接続を承認し、ChatGPTへの復帰と初期4ツールの一覧表示を確認しました。直接保存版ではregister_meal/update_mealを追加した6ツールになります。通常会話での食品検索・下書き作成・Web確認URL生成と、本人アカウントによるWeb確認画面の表示まで確認済みです。保存済み食事の表示は確認できています。別端末/iPhone実機での利用は未実測です。以下は再設定時の詳細です。
 
 1. SupabaseでOAuth Serverを有効化し、非対称JWT署名（ES256/RS256）を使用。Authorization Pathを `/oauth/consent` にします。
 2. ChatGPTのカスタムMCP接続で表示される正確なリダイレクトURIを確認し、Supabaseに専用OAuthクライアントを登録します。MCP URLは `APP_URL/api/mcp`。自動登録の無条件許可は不要です。

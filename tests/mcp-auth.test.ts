@@ -37,7 +37,7 @@ test('discovery and authentication challenge work before client registration whi
     assert.deepEqual(config.clientIds, []);
     const metadata = getMetadata();
     assert.equal(metadata.status, 200);
-    assert.deepEqual(await metadata.json(), { resource: config.resource, authorization_servers: [config.issuer], scopes_supported: ['openid'], bearer_methods_supported: ['header'], resource_name: 'MealWeave' });
+    assert.deepEqual(await metadata.json(), { resource: config.resource, authorization_servers: [config.issuer], scopes_supported: ['openid'], bearer_methods_supported: ['header'], resource_name: 'Fuelmetry' });
     const response = await postMcp(new Request(config.resource, { method: 'POST' }));
     assert.equal(response.status, 401);
     assert.equal(response.headers.get('www-authenticate'), 'Bearer resource_metadata="https://mealweave.example/.well-known/oauth-protected-resource/api/mcp", error="invalid_token"');

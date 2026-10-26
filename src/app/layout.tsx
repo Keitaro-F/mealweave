@@ -3,7 +3,7 @@ import './globals.css';
 import './support.css';
 
 export const metadata: Metadata = {
-  title: 'MealWeave',
+  title: 'Fuelmetry',
   description: '食事の記録と、根拠がわかる栄養管理。',
   robots: { index: false, follow: false },
 };

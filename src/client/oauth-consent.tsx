@@ -32,8 +32,8 @@ export function OAuthConsent({ authorizationId }: { authorizationId: string }) {
       navigate(data.redirect_url);
     } catch (e) { setError(e instanceof Error ? e.message : '認可できませんでした。'); setBusy(false); }
   }
-  return <main className="support-shell"><div className="support-brand"><Utensils />MealWeave</div><section className="support-card"><h1>アプリの接続</h1>
+  return <main className="support-shell"><div className="support-brand"><Utensils />Fuelmetry</div><section className="support-card"><h1>アプリの接続</h1>
     {error && <p role="alert" className="support-error">{error}</p>}{!details && !error && <p role="status">リクエストを確認中…</p>}
-    {details && <><h2>{details.client.name}</h2><p>このアプリに、あなたの食事履歴・栄養目標の読み取りと、食事の登録・訂正・下書き作成を許可します。ChatGPTから登録・訂正した食事は、Webでの確認を挟まず反映されます。削除と栄養目標の変更はMealWeaveのWeb画面で行います。</p><p>ログイン中：{details.user.email}</p><p>要求された権限：{details.scope}</p><small>接続先：{details.redirect_uri}</small><div className="support-actions"><button disabled={busy} className="support-primary" onClick={() => decide(true)}>接続を許可する</button><button disabled={busy} className="support-secondary" onClick={() => decide(false)}>許可しない</button></div></>}
+    {details && <><h2>{details.client.name}</h2><p>このアプリに、あなたの食事履歴・栄養目標の読み取りと、食事の登録・訂正・下書き作成を許可します。ChatGPTから登録・訂正した食事は、Webでの確認を挟まず反映されます。削除と栄養目標の変更はFuelmetryのWeb画面で行います。</p><p>ログイン中：{details.user.email}</p><p>要求された権限：{details.scope}</p><small>接続先：{details.redirect_uri}</small><div className="support-actions"><button disabled={busy} className="support-primary" onClick={() => decide(true)}>接続を許可する</button><button disabled={busy} className="support-secondary" onClick={() => decide(false)}>許可しない</button></div></>}
     </section></main>;
 }

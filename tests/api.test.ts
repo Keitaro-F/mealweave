@@ -78,7 +78,7 @@ test('MCP stateless transport lists direct-save and draft tools while drafts rem
  }
  try {
   const initialization = await rpc('initialize', { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'test', version: '1' } });
-  assert.equal(initialization.result.serverInfo.name, 'MealWeave');
+  assert.equal(initialization.result.serverInfo.name, 'Fuelmetry');
   const listing = await rpc('tools/list');
   assert.deepEqual(listing.result.tools.map((tool: { name: string }) => tool.name).sort(), ['get_day', 'prepare_correction', 'prepare_meal', 'register_meal', 'save_my_food', 'search_foods', 'search_my_foods', 'update_meal']);
   const prepared = await rpc('tools/call', { name: 'prepare_meal', arguments: { meal } });
