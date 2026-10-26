@@ -6,6 +6,7 @@ import { browserSupabase } from './api';
 import { passwordCallbackRedirect } from './password-flow';
 import { AdminLink } from './admin-link';
 import { beginPushLogout, disconnectPushDevice, endPushLogout } from './push-device';
+import { logoutCurrentBrowser } from './auth-logout';
 
 export function AuthGate({ children, local = false }: { children: ReactNode; local?: boolean }) {
   const [ready, setReady] = useState(local);
@@ -56,8 +57,7 @@ export function AuthGate({ children, local = false }: { children: ReactNode; loc
     if (busy) return;
     beginPushLogout(); setBusy(true); setError('');
     try {
-      await disconnectPushDevice();
-      const result = await supabase!.auth.signOut(); if (result.error) setError('ログアウトできませんでした。');
+      const result = await logoutCurrentBrowser(supabase!.auth); if (result.error) setError('ログアウトできませんでした。');
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'ログアウトできませんでした。'); }
     finally { endPushLogout(); setBusy(false); }
   }}><LogOut size={13} />ログアウト</button></div>{error && <p role="alert">{error}</p>}{busy ? <p role="status">ログアウトしています…</p> : children}</Fragment>;
