@@ -1,0 +1,41 @@
+.connection-guide .connection-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px 20px; flex-wrap: wrap; }
+.connection-guide .connection-shortcut { display: inline-flex; align-items: center; min-height: 44px; font-size: 12px; color: #52525b; text-decoration: underline; text-underline-offset: 4px; }
+.connection-guide .connection-eyebrow { font-size: 12px; font-weight: 600; color: #71717a; letter-spacing: .04em; margin: 0 0 9px; }
+.connection-guide .connection-intro-note { font-size: 12px; margin-top: 10px; color: #71717a; }
+.connection-guide .connection-setup-steps { padding: 0; margin: 28px 0 0; list-style: none; counter-reset: connection-step; }
+.connection-guide .connection-setup-steps > li { counter-increment: connection-step; position: relative; padding: 25px 0 26px 43px; margin: 0; border-top: 1px solid #e4e4e7; min-width: 0; }
+.connection-guide .connection-setup-steps > li::before { content: counter(connection-step); position: absolute; top: 25px; left: 0; display: grid; place-items: center; width: 27px; height: 27px; background: #f4f4f5; border: 1px solid #e4e4e7; border-radius: 50%; font-size: 13px; font-weight: 600; color: #3f3f46; }
+.connection-guide .connection-setup-steps h2 { font-size: 16px; font-weight: 600; line-height: 1.7; margin: 0 0 9px; }
+.connection-guide .connection-setup-steps > li > p { margin: 0 0 14px; }
+.connection-guide .connection-setup-steps code:not(.connection-copy-value), .connection-guide .connection-details code { font-size: 13px; background: #f4f4f5; padding: 2px 4px; border-radius: 3px; }
+.connection-guide .connection-copy-field { margin: 17px 0 0; min-width: 0; }
+.connection-guide .connection-copy-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 5px; font-size: 12px; font-weight: 600; color: #52525b; }
+.connection-guide .connection-copy-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 128px; padding: 9px 12px; border: 1px solid #d4d4d8; border-radius: 6px; color: #3f3f46; background: #fff; font-size: 12px; font-weight: 500; flex-shrink: 0; }
+.connection-guide .connection-copy-button:hover:not(:disabled) { background: #f4f4f5; }
+.connection-guide .connection-copy-value { display: block; width: 100%; padding: 13px 14px; border: 1px solid #e4e4e7; border-radius: 6px; background: #fafafa; color: #3f3f46; font-size: 13px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+.connection-guide .connection-copy-status { min-height: 20px; margin: 3px 0 0; color: #52525b; font-size: 11px; line-height: 1.7; }
+.connection-guide .connection-setup-steps > li > .connection-field-note { font-size: 12px; margin: 9px 0 0; color: #71717a; }
+.connection-guide .connection-details { margin-top: 12px; }
+.connection-guide .connection-details summary { cursor: pointer; min-height: 44px; padding: 10px 0; font-size: 13px; line-height: 1.8; }
+.connection-guide .connection-details p { font-size: 13px; margin: 8px 0 12px; }
+.connection-guide .connection-settings-list { margin: 12px 0 0; font-size: 12px; line-height: 1.8; }
+.connection-guide .connection-settings-list > div { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 12px; padding: 9px 0; border-top: 1px solid #e4e4e7; }
+.connection-guide .connection-settings-list dt { color: #71717a; }
+.connection-guide .connection-settings-list dd { margin: 0; color: #3f3f46; overflow-wrap: anywhere; }
+.connection-guide .connection-troubleshooting { border-top: 1px solid #e4e4e7; padding-top: 12px; margin-top: 0; }
+.connection-guide .connection-unavailable { margin: 25px 0; padding: 20px; background: #f4f4f5; border-radius: 8px; }
+.connection-guide .connection-unavailable h2 { font-size: 16px; margin-bottom: 10px; }
+.connection-guide .connection-unavailable p { margin-bottom: 16px; }
+.connection-guide .connection-daily { scroll-margin-top: 24px; }
+.connection-guide .connection-daily > h2 { margin-bottom: 12px; }
+.connection-guide .connection-my-foods { margin-top: 20px; }
+.connection-guide :is(button, a, code, summary):focus-visible { outline: 2px solid #71717a; outline-offset: 3px; }
+
+@media (max-width: 600px) {
+  .connection-guide .connection-setup-steps > li { padding: 23px 0 24px; }
+  .connection-guide .connection-setup-steps > li::before { top: 24px; width: 25px; height: 25px; }
+  .connection-guide .connection-setup-steps h2 { padding-left: 36px; min-height: 27px; font-size: 15px; }
+  .connection-guide .connection-copy-value { padding: 12px; font-size: 12px; }
+  .connection-guide .connection-setup-steps > li > .support-primary, .connection-guide .connection-setup-steps > li > .support-secondary { width: 100%; }
+  .connection-guide .connection-unavailable { padding: 16px; }
+}

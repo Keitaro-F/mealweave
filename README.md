@@ -126,7 +126,11 @@ Edge Functionのデプロイ対象は `supabase/functions/fuelmetry-admin-invita
 
 Supabase OAuth 2.1 Serverを利用します。公式案内では現在全プランの無料ベータです。モデルAPIは利用しません。ChatGPTの契約上の利用枠・クラウド無料枠は適用され、今後有料への変更が必要になった場合は本人確認まで停止します。
 
-[ChatGPTのFuelmetry接続ページ](https://chatgpt.com/plugins/plugin_asdk_app_6ade918ccaa48191a2259f9c5e2e1aba)で接続済みです。追加の有料APIは使用していません。
+[Fuelmetryの初回接続ガイド](https://mealweave-keitaro.vercel.app/connect)から、各ユーザーが自分のChatGPTアカウントに接続を作成します。名前・MCP URL・公開OAuth client ID・読取テスト文は個別にコピーでき、コピーできないブラウザーでは手動で選択できます。パスワード設定後の画面と、食事画面の「ChatGPTの使い方」から開けます。作者専用の非公開プラグインURLは共有用の導線に使用しません。
+
+初回は[ChatGPTのプラグイン](https://chatgpt.com/plugins)で「追加」→「カスタム MCP サーバーを追加」を開き、ガイドの設定を入力します。OAuthはユーザー定義のクライアントを使い、公開client ID、クライアントシークレット空欄、token endpoint auth `none`、既定scope `openid`、OIDC無効に設定します。作成後に自分のFuelmetryアカウントで接続を承認し、新しい会話で`@Fuelmetry`を候補から選び、読取テスト文を送ります。文字列を入力するだけではプラグインの選択にはなりません。Fuelmetry側のサーバー設定だけで、各人のChatGPTが接続済みとは表示しません。
+
+2026年10月26日、別の無料ChatGPTアカウントでカスタムMCP追加・OAuth接続・食事の読取に成功しました。同じFuelmetryアカウントへの従来のChatGPT接続も引き続き読取できています。無料アカウントでの書込操作とiPhone実機での接続作成は未検証で、メニューの提供状況や利用上限はChatGPT側のプラン・アカウントに依存します。追加の有料APIは使用していません。
 
 1. Fuelmetryホームの「ChatGPTで食事を入力」で、記録用の文章が入った入力欄を直接開きます。ホームで選択している日付も文章に入ります。
 2. 食事区分・食品と分量を続けて入力し、送信します。
@@ -147,6 +151,10 @@ Supabase OAuth 2.1 Serverを利用します。公式案内では現在全プラ�
 - 接続時にChatGPTの作成フォームで確認したcallback: `https://chatgpt.com/connector/oauth/5PEoCco15FPF`。接続を作り直す場合は表示される値を再確認し、必要ならSupabase側のこのクライアントを更新します。
 - OAuth Serverは有効、Authorization Pathは`/oauth/consent`、動的クライアント登録は無効。ES256の公開署名鍵を確認済み。
 - Custom Access Token Hookは`public.nutrilog_access_token_hook`で有効になっていることを管理画面で確認済み。関数単体は本番DBで検証済み（対象clientのみresource/scope追加、通常Web claimsは不変）。本人のOAuth接続後、ChatGPTから認証付きMCPツールを呼び出して食品検索・下書き作成に成功しました。トークンそのものは取得・記載していません。
+
+初回ガイドは、HTTPSの`APP_URL`・Supabase URLが設定され、上記の公開client IDが`MCP_OAUTH_CLIENT_IDS`に含まれる環境で接続情報を表示します。別環境へ移す場合は`src/lib/chatgpt.ts`の公開client IDと、サーバー・DB側の許可設定を揃えてください。許可リスト全体や秘密鍵をブラウザーへ渡すことはありません。
+
+ガイドの検証では、4項目のコピー内容、コピー禁止時のエラー表示と対象文字列の自動選択、320px・375px幅での折返し、未設定環境で接続情報を出さない動作をブラウザーで確認しました。既存テスト102件と本番ビルドも成功しています。スマホ幅の検証はブラウザー上で行い、iPhone実機での操作確認とは区別しています。
 
 ChatGPT側でOAuth設定の自動検出に成功し、上記クライアントIDと`openid`スコープを設定しました。追加のプロフィール取得を要求するOIDC連携は無効です。本人の依頼に基づいてFuelmetry認可画面で接続を承認し、ChatGPTへの復帰と初期4ツールの一覧表示を確認しました。直接保存版ではregister_meal/update_mealを追加した6ツールになります。通常会話での食品検索・下書き作成・Web確認URL生成と、本人アカウントによるWeb確認画面の表示まで確認済みです。保存済み食事の表示は確認できています。別端末/iPhone実機での利用は未実測です。以下は再設定時の詳細です。
 

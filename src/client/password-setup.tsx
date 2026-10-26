@@ -60,7 +60,7 @@ export function PasswordSetup() {
           <label>新しいパスワード（確認）<input type="password" autoComplete="new-password" minLength={12} maxLength={128} value={confirmation} onChange={e => setConfirmation(e.target.value)} required /></label>
           <button className="support-primary" disabled={busy}>{busy ? '設定中…' : 'パスワードを設定する'}<Check size={16} /></button>
         </form></>}
-      {saved && <><p>次回から、このパスワードでログインできます。</p><a className="support-primary" href="/">食事の記録へ<ArrowRight size={16} /></a></>}
+      {saved && <><p>次回から、このパスワードでログインできます。ChatGPTから食事を記録する場合は、初回の接続へ進んでください。</p><div className="support-actions"><a className="support-primary" href="/connect">ChatGPTを接続する<ArrowRight size={16} /></a><a className="support-secondary" href="/">食事画面へ</a></div></>}
       {!loading && !saved && <div className="support-actions"><a className="support-secondary" href="/auth/recovery">新しい設定メールを受け取る</a><a className="support-secondary" href="/">ログインへ戻る</a></div>}
     </section>
   </main>;
