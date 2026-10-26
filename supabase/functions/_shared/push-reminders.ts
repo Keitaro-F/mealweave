@@ -13,8 +13,9 @@ export function validatePushEndpoint(value: unknown): string {
   if (typeof value !== 'string' || value.length > 4096 || /[\s\\\u0000-\u001f\u007f]/.test(value)) throw new Error('Invalid push endpoint');
   const url = new URL(value);
   const host = url.hostname;
-  const allowed = host === 'fcm.googleapis.com' || host === 'web.push.apple.com' ||
-    (host.endsWith('.push.services.mozilla.com') && /^[a-z0-9.-]+$/.test(host));
+  const validDns = host.length <= 253 && host.split('.').every((label) => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label));
+  const allowed = validDns && (host === 'fcm.googleapis.com' || host === 'web.push.apple.com' ||
+    host.endsWith('.push.services.mozilla.com') || host.endsWith('.notify.windows.com'));
   if (!allowed || url.protocol !== 'https:' || url.port || url.username || url.password || url.hash) throw new Error('Invalid push endpoint');
   // Subscription paths and queries are opaque capabilities; never reconstruct them.
   return url.href;

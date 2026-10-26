@@ -27,6 +27,7 @@ try {
   await db.exec(readFileSync(new URL('supabase/migrations/001_nutrilog.sql', root), 'utf8'));
   const migration = readFileSync(new URL('supabase/migrations/20261026130549_push_reminders.sql', root), 'utf8');
   await db.exec(migration.split('-- CRON_SETUP:')[0]);
+  await db.exec(readFileSync(new URL('supabase/migrations/20261026132336_push_reminders_wns.sql', root), 'utf8'));
   const assertions = readFileSync(new URL('tests/push-reminders-rpc.sql', root), 'utf8');
   await db.exec(assertions);
   console.log('PASS: push reminder SQL regression assertions (Vault/pg_net/cron stubbed).');

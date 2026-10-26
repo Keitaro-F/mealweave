@@ -47,7 +47,7 @@ test('subscription keys require canonical base64url, exact decoded lengths and a
 });
 
 test('endpoint allowlist rejects SSRF, credentials, redirects destinations and ambiguous URLs while preserving opaque queries', () => {
-  for (const endpoint of [subscription.endpoint, 'https://web.push.apple.com/QH-token', 'https://updates.push.services.mozilla.com/wpush/v2/abc']) {
+  for (const endpoint of [subscription.endpoint, 'https://web.push.apple.com/QH-token', 'https://updates.push.services.mozilla.com/wpush/v2/abc', 'https://wns2-db5p.notify.windows.com/w/?token=test']) {
     assert.equal(validatePushEndpoint(endpoint), endpoint);
   }
   assert.equal(validatePushEndpoint('https://fcm.googleapis.com:443/push'), 'https://fcm.googleapis.com/push');
@@ -55,6 +55,14 @@ test('endpoint allowlist rejects SSRF, credentials, redirects destinations and a
     'https://127.0.0.1/push', 'https://169.254.169.254/push', 'https://[::1]/push', 'https://localhost/push',
     'https://fcm.googleapis.com.attacker.example/push', 'https://attacker.example/?host=fcm.googleapis.com',
     'https://fakepush.services.mozilla.com/push', 'https://updates.push.services.mozilla.com.attacker.example/push',
+    'https://wns2-db5p.notify.windows.com.attacker.example/w/?token=test', 'https://evilnotify.windows.com/w/',
+    'https://notify.windows.com/w/', 'https://wns2-db5p.notify.windows.com:444/w/', 'http://wns2-db5p.notify.windows.com/w/',
+    'https://user:pass@wns2-db5p.notify.windows.com/w/', 'https://wns2-db5p.notify.windows.com/w/#fragment',
+    'https://a..notify.windows.com/w/', 'https://-a.notify.windows.com/w/', 'https://a-.notify.windows.com/w/',
+    'https://a_b.notify.windows.com/w/', `https://${'a'.repeat(64)}.notify.windows.com/w/`,
+    'https://a..push.services.mozilla.com/push', 'https://-a.push.services.mozilla.com/push',
+    'https://a-.push.services.mozilla.com/push', 'https://a_b.push.services.mozilla.com/push',
+    `https://${'a'.repeat(64)}.push.services.mozilla.com/push`,
     'https://fcm.googleapis.com/push#fragment', ' https://fcm.googleapis.com/push', 'https://fcm.googleapis.com\\@attacker.example/push',
   ]) assert.throws(() => validatePushEndpoint(endpoint), endpoint);
 });

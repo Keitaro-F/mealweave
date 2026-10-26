@@ -38,6 +38,33 @@ select pg_temp.expect_error('select public.fuelmetry_notification_settings()','4
 select pg_temp.expect_error('select public.fuelmetry_update_notifications(''enable'',null,pg_temp.subscription(''device-a''))','42501');
 select pg_temp.actor('20000000-0000-4000-8000-000000000001');
 select pg_temp.assert_true(public.fuelmetry_notification_settings()->>'publicKey'='public-only' and not(public.fuelmetry_notification_settings() ? 'privateKey'),'only public VAPID key exposed');
+-- Edge on Windows uses WNS; reject authority/suffix tricks even via direct RPC.
+do $$
+declare endpoint text; subscription jsonb; settings jsonb;
+begin
+  subscription := jsonb_set(pg_temp.subscription('wns'),'{endpoint}',to_jsonb('https://wns2-db5p.notify.windows.com/w/?token=test'::text));
+  settings := public.fuelmetry_update_notifications('enable',null,subscription);
+  perform pg_temp.assert_true(settings->>'enabled'='true' and jsonb_array_length(settings->'subscriptions')=1,'canonical WNS endpoint accepted');
+  perform public.fuelmetry_update_notifications('remove-device',null,null,(settings->'subscriptions'->0->>'id')::uuid);
+  foreach endpoint in array array[
+    'https://wns2-db5p.notify.windows.com.attacker.test/w/?token=test',
+    'https://attacker-notify.windows.com/w/?token=test',
+    'https://wns2-db5p.notify.windows.com@attacker.test/w/?token=test',
+    'https://attacker@wns2-db5p.notify.windows.com/w/?token=test',
+    'https://127.0.0.1/w/?token=test',
+    'https://[::1]/w/?token=test',
+    'https://wns2-db5p.notify.windows.com:8443/w/?token=test',
+    'https://-invalid.notify.windows.com/w/?token=test',
+    'https://invalid-.notify.windows.com/w/?token=test',
+    'https://invalid_label.notify.windows.com/w/?token=test',
+    'https://notify.windows.com/w/?token=test',
+    'http://wns2-db5p.notify.windows.com/w/?token=test',
+    'https://wns2-db5p.notify.windows.com/w/?token=test#fragment'
+  ] loop
+    subscription := jsonb_set(pg_temp.subscription('wns'),'{endpoint}',to_jsonb(endpoint));
+    perform pg_temp.expect_error(format('select public.fuelmetry_update_notifications(''enable'',null,%L::jsonb)',subscription),'P0001');
+  end loop;
+end $$;
 select pg_temp.expect_error('select public.fuelmetry_update_notifications(''time'',''24:00'')','P0001');
 select pg_temp.expect_error('select public.fuelmetry_update_notifications(''time'',''9:30'')','P0001');
 select pg_temp.expect_error('select public.fuelmetry_update_notifications(''time'')','P0001');
