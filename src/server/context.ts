@@ -46,7 +46,10 @@ export async function getRequestContext(request: Request, options: { allowOAuth?
     let claims: Record<string, unknown>;
     try { claims = JSON.parse(Buffer.from(match[1].split('.')[1], 'base64url').toString('utf8')); }
     catch { throw new HttpError(401, 'ログインし直してください。'); }
-    if (claims.client_id || claims.aud !== 'authenticated') throw new HttpError(403, 'Web画面で確認して保存してください。');
+    // Supabase JWT audiences may serialize as a string or a string array.
+    // Accept the equivalent singleton form without allowing other audiences.
+    const webAudience = claims.aud === 'authenticated' || (Array.isArray(claims.aud) && claims.aud.length === 1 && claims.aud[0] === 'authenticated');
+    if (claims.client_id || !webAudience) throw new HttpError(403, 'Web画面で確認して保存してください。');
     return { store: new SupabaseStore(client, data.user.id), userId: data.user.id, mode: 'supabase' };
   }
   // Partial cloud configuration must never silently select the local account.
