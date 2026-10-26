@@ -37,10 +37,16 @@ export default function ConnectPage() {
       <p className="connection-intro-note">ChatGPTとFuelmetry、それぞれご自身のアカウントを使って進めてください。</p>
 
       {serverUrl ? <ol className="connection-setup-steps">
-        <li>
-          <h2>ChatGPTのプラグインを開く</h2>
-          <p>ご自身のChatGPTアカウントで、プラグイン画面の「追加」→「カスタム MCP サーバーを追加」を選びます。</p>
-          <a className="support-secondary" href={CHATGPT_PLUGINS_URL} target="_blank" rel="noopener noreferrer">プラグイン画面を開く<ArrowUpRight size={16} /></a>
+        <li id="open-chatgpt-settings">
+          <h2>ブラウザでChatGPTのプラグインを開く</h2>
+          <p>初回設定はSafariやChromeなどのブラウザで行います。</p>
+          <div className="connection-browser-help">
+            <p><strong>iPhoneの場合</strong></p>
+            <p>下のURLをコピーしてSafariを開き、アドレス欄に貼り付けて移動してください。リンクをタップすると、ChatGPTアプリが開く場合があります。</p>
+            <ConnectionCopyField label="ChatGPTの設定URL" value={CHATGPT_PLUGINS_URL} />
+          </div>
+          <a className="support-secondary" href={CHATGPT_PLUGINS_URL} target="_blank" rel="noopener noreferrer">PCでプラグイン画面を開く<ArrowUpRight size={16} /></a>
+          <p>ご自身のChatGPTアカウントでログインし、プラグイン画面の「＋」→「カスタム MCP サーバーを追加」を選びます。</p>
         </li>
         <li>
           <h2>名前とサーバーURLを入力する</h2>
@@ -88,7 +94,7 @@ export default function ConnectPage() {
         <p>追加メニューが見つからない場合は、ブラウザ版のChatGPTやPCからも確認してください。画面の表示や利用できる機能は、ChatGPTのアカウントや提供状況によって異なる場合があります。</p>
         <p>Fuelmetryが呼ばれない場合は、接続したChatGPTアカウントを使っているか確認し、<code>@Fuelmetry</code> の候補を選び直してください。{serverUrl && 'OAuthの入力欄がある場合は、手順3の詳しい入力値も確認します。'}</p>
         <p>ログインや接続でエラーが続く場合は、表示されたエラーメッセージを添えて管理者にお問い合わせください。パスワードは送らないでください。</p>
-        <a className="support-secondary" href={CHATGPT_PLUGINS_URL} target="_blank" rel="noopener noreferrer">プラグイン画面を確認する<ArrowUpRight size={16} /></a>
+        {serverUrl && <a className="support-secondary" href="#open-chatgpt-settings">手順1のURLコピーに戻る</a>}
       </details>
     </section>
 
