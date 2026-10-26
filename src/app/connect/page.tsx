@@ -39,13 +39,13 @@ export default function ConnectPage() {
       {serverUrl ? <ol className="connection-setup-steps">
         <li id="open-chatgpt-settings">
           <h2>ブラウザでChatGPTのプラグインを開く</h2>
-          <p>初回設定はSafariやChromeなどのブラウザで行います。</p>
+          <p>PC・スマートフォンとも、初回設定はSafariやChromeなどでブラウザ版ChatGPTを開いて行います。</p>
           <div className="connection-browser-help">
-            <p><strong>iPhoneの場合</strong></p>
-            <p>下のURLをコピーしてSafariを開き、アドレス欄に貼り付けて移動してください。リンクをタップすると、ChatGPTアプリが開く場合があります。</p>
+            <p><strong>スマートフォンの場合（iPhone・Android）</strong></p>
+            <p>下のURLをコピーし、SafariやChromeなどのブラウザを開いて、アドレス欄に貼り付けて移動してください。リンクをタップすると、ChatGPTアプリが開く場合があります。</p>
             <ConnectionCopyField label="ChatGPTの設定URL" value={CHATGPT_PLUGINS_URL} />
           </div>
-          <a className="support-secondary" href={CHATGPT_PLUGINS_URL} target="_blank" rel="noopener noreferrer">PCでプラグイン画面を開く<ArrowUpRight size={16} /></a>
+          <a className="support-secondary" href={CHATGPT_PLUGINS_URL} target="_blank" rel="noopener noreferrer">PC：ブラウザ版のプラグイン画面を開く<ArrowUpRight size={16} /></a>
           <p>ご自身のChatGPTアカウントでログインし、プラグイン画面の「＋」→「カスタム MCP サーバーを追加」を選びます。</p>
         </li>
         <li>
