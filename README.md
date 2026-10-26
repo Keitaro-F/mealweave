@@ -17,11 +17,13 @@ iPhone・PCで使う個人用の食事・栄養管理アプリ。Web初期版を
 - SQLite永続化、JSONエクスポート、Supabase保存アダプタとSQL/RLS。
 - ChatGPT用MCP（食品検索・日別読取・新規／訂正の下書き）、OAuth認可画面、Web確認リンク。
 
-**公開状況（2026年10月26日 JST）:** Web版・Supabase DBは本番配置済み。本人が指定した新しいメールアドレスで、管理画面からアカウントとパスワードを作成済みです。一般新規登録・匿名ログインは無効。旧招待先の未使用アカウントは残っており、停止は本人承認待ちです。
+**公開状況（2026年10月26日 JST）:** Web版・Supabase DBは本番配置済み。本人が指定した新しいメールアドレスで、管理画面からアカウントとパスワードを作成し、本人ログインとChatGPTの接続承認まで確認済みです。一般新規登録・匿名ログインは無効。旧招待先の未使用アカウントは残っており、停止は本人承認待ちです。
 
 **メール送信の制限:** 現在はSupabase標準SMTPを使用しており、組織のTeamメンバー以外へは認証メールを送れません。現在のアプリ用アドレスへのパスワード再設定メールは未対応です。一般宛先への送信には別途custom SMTPの設定が必要です。パスワードは本人が管理し、会話やGitには保存しません。
 
-**残作業:** 本人ログイン後の食事登録・再読込・iPhone同期、ChatGPTのOAuth接続承認、自然言語→下書き→Web確認保存の実機E2E確認。OAuthクライアント・許可リストは作成済みで、ChatGPT側のOAuth自動検出とMealWeave認可画面への遷移を確認しました。本人のログインと接続承認を待っています。
+**ChatGPT連携の確認状況:** 接続後の4ツール一覧を確認済み。通常のChatGPT会話で`@MealWeave`を選び、バナナ（生）の検索、テスト下書き1件の作成、Web確認URLの生成、同じ本人ログインによる確認画面の表示まで成功しました。Codexからも接続済みMealWeaveの`get_day`を呼び出せています。本番DBでも本人の下書き1件・確定した食事0件を確認し、Webでは保存せず終了しました。
+
+**残作業:** 本人による確定保存・保存後の再読込、別端末・iPhoneでの同期と実機E2E確認。
 
 通知、週・月集計、写真、音声、在庫・レシピ、目標の自動提案は今回の実装範囲外です。
 
@@ -45,7 +47,7 @@ npm run typecheck
 npm run build
 ```
 
-自動テスト36件、型チェック、Vercel上の本番ビルドを確認済みです。DBの2つのmigrationは隔離したPGlite（PostgreSQL）環境で適用し、所有者分離・書込権限・再送・版競合・OAuth制限など15項目を検証しました。本番では全表RLS・所有者別SELECT・直接書込禁止・公開RPCの権限と定義を監査済み。未ログインのWeb APIは401、MCPも401とOAuth案内を返すことを確認しています。本番DBではロールバック付きの統合テスト24項目も成功し、所有者分離・RPC再送・版競合・日付変更・OAuthのdraft限定権限を確認しました。テスト用ユーザーと記録は残っていません。実ユーザーJWTでのログイン・保存・OAuth連携は本人操作後に確認します。画面はPCと幅390pxで確認していますが、iPhone実機は未検証です。
+自動テスト51件、型チェック、ローカルとVercel上の本番ビルドを確認済みです。正規Web JWTの`aud`が文字列または単要素配列になる両形式に対応し、同じ下書きリンクを本番で再確認しました。サーバー側の本人検証とOAuthトークンのWeb書込拒否は維持しています。DBの2つのmigrationは隔離したPGlite（PostgreSQL）環境で適用し、所有者分離・書込権限・再送・版競合・OAuth制限など15項目を検証しました。本番では全表RLS・所有者別SELECT・直接書込禁止・公開RPCの権限と定義を監査済み。未ログインのWeb APIは401、MCPも401とOAuth案内を返すことを確認しています。本番DBではロールバック付きの統合テスト24項目も成功し、所有者分離・RPC再送・版競合・日付変更・OAuthのdraft限定権限を確認しました。この統合テスト用ユーザーと記録は残っていません。本人のログイン、OAuth同意と専用クライアントのセッション成立、ChatGPTからの食品検索・下書き作成とWeb確認画面の表示は確認済みです。本人アカウントには接続確認用の下書き1件があり、確定した食事は0件です。本人によるWeb確定保存・保存後の再読込・別端末同期は未実測です。画面はPCと幅390pxで確認していますが、iPhone実機は未検証です。
 
 `npm run start` はproductionモードです。認証未設定では記録APIを拒否します。ローカル確認には `npm run dev` を使ってください。
 
@@ -90,20 +92,27 @@ Supabase Free＋Vercel Hobbyを利用しています。有料プラン・追加�
 3. `NUTRILOG_LOCAL_MODE=false`、`APP_URL=https://アプリのホスト名`を設定します。Supabase AuthのSite URLも同じ値にします。まずWebログインと保存・再読込・別端末同期・所有者分離を確認します。
 4. 個人の食事データを入れる前に、テスト記録でmigration/RLS・競合制御を検証します。本番JWTによる操作検証は本人の初回ログイン後に実施します。
 
-## ChatGPT連携の設定と残りの接続手順
+## ChatGPT連携の利用と設定
 
 Supabase OAuth 2.1 Serverを利用します。公式案内では現在全プランの無料ベータです。モデルAPIは利用しません。ChatGPTの契約上の利用枠・クラウド無料枠は適用され、今後有料への変更が必要になった場合は本人確認まで停止します。
 
-準備済みの接続情報（秘密情報ではありません）:
+[ChatGPTのMealWeave接続ページ](https://chatgpt.com/plugins/plugin_asdk_app_6ade918ccaa48191a2259f9c5e2e1aba)で接続済みです。追加の有料APIは使用していません。
+
+1. ChatGPTの通常会話で`@MealWeave`を選びます。
+2. 食べた日・食事区分・食品と分量を文章で伝え、下書きの作成を依頼します。
+3. 返された確認リンクを開き、MealWeaveに同じ本人アカウントでログインします。
+4. 食品・分量・栄養値を確認し、Web画面の保存ボタンで確定します。ChatGPTで下書きを作った時点では食事履歴に保存されません。
+
+接続済みの設定情報（秘密情報ではありません）:
 
 - MCP URL: `https://mealweave-keitaro.vercel.app/api/mcp`
 - OAuth client ID: `282a5d58-dcf4-45bf-a47b-1ceb85cdb95f`
 - Client type: Public、token endpoint auth method: `none`、PKCE S256、scope: `openid`。クライアントシークレットなし。
-- 現在ChatGPTの作成フォームに表示されたcallback: `https://chatgpt.com/connector/oauth/5PEoCco15FPF`。フォームを作り直す場合は表示される値を再確認し、必要ならSupabase側のこのクライアントを更新します。
+- 接続時にChatGPTの作成フォームで確認したcallback: `https://chatgpt.com/connector/oauth/5PEoCco15FPF`。接続を作り直す場合は表示される値を再確認し、必要ならSupabase側のこのクライアントを更新します。
 - OAuth Serverは有効、Authorization Pathは`/oauth/consent`、動的クライアント登録は無効。ES256の公開署名鍵を確認済み。
-- Custom Access Token Hookは`public.nutrilog_access_token_hook`で有効になっていることを管理画面で確認済み。関数単体は本番DBで検証済み（対象clientのみresource/scope追加、通常Web claimsは不変）。実際の発行トークンの確認は本人のOAuth接続承認後に行います。
+- Custom Access Token Hookは`public.nutrilog_access_token_hook`で有効になっていることを管理画面で確認済み。関数単体は本番DBで検証済み（対象clientのみresource/scope追加、通常Web claimsは不変）。本人のOAuth接続後、ChatGPTから認証付きMCPツールを呼び出して食品検索・下書き作成に成功しました。トークンそのものは取得・記載していません。
 
-ChatGPT側でOAuth設定の自動検出に成功し、上記クライアントIDと`openid`スコープを設定しました。追加のプロフィール取得を要求するOIDC連携は無効です。MealWeave認可画面への遷移を確認しましたが、本人のログインと接続承認が残っています。認可リクエストが期限切れの場合はChatGPTから接続をやり直します。以下は設定の詳細です。
+ChatGPT側でOAuth設定の自動検出に成功し、上記クライアントIDと`openid`スコープを設定しました。追加のプロフィール取得を要求するOIDC連携は無効です。本人の依頼に基づいてMealWeave認可画面で接続を承認し、ChatGPTへの復帰と4ツールの一覧表示を確認しました。通常会話での食品検索・下書き作成・Web確認URL生成と、本人アカウントによるWeb確認画面の表示まで確認済みです。確定保存と別端末/iPhoneでの利用は未実測です。以下は再設定時の詳細です。
 
 1. SupabaseでOAuth Serverを有効化し、非対称JWT署名（ES256/RS256）を使用。Authorization Pathを `/oauth/consent` にします。
 2. ChatGPTのカスタムMCP接続で表示される正確なリダイレクトURIを確認し、Supabaseに専用OAuthクライアントを登録します。MCP URLは `APP_URL/api/mcp`。自動登録の無条件許可は不要です。
