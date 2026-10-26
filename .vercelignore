@@ -11,3 +11,10 @@
 !next-env.d.ts
 !tsconfig.json
 !vercel.json
+# The invitation proxy shares pure TypeScript policy with the Edge Function.
+!supabase
+supabase/*
+!supabase/functions
+supabase/functions/*
+!supabase/functions/_shared
+!supabase/functions/_shared/**
