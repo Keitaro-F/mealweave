@@ -9,7 +9,7 @@ iPhone・PCで使う個人用の食事・栄養管理アプリ。Web初期版を
 ## 実装済み
 
 - 食事の登録・編集・削除。手入力は確認画面を経由し、ChatGPTでは本人の変更方針に基づき直接登録・訂正。
-- 日付・朝食／昼食／夕食／間食ごとの表示。
+- 日付・朝食／昼食／夕食／間食ごとの表示。白・黒・グレーを基調とし、栄養素のラベルと進捗バーを項目別に色分けしています。
 - エネルギー、PFC、食物繊維、食塩相当量の日別集計と手動目標。目標の初期値は未設定。
 - 文科省の公式データに基づく12食品、食品表示からの任意食品入力。
 - 栄養値の不明（null）、食品・重量の推定、出典を保持。取得した追加のビタミン・ミネラルは記録に保存。
@@ -51,7 +51,7 @@ npm run build
 
 認証境界・栄養計算・保存・MCPの自動テストがあります。直接保存の追加では、即時保存、同じrequestIdの再送、内容の異なる再送の拒否、同内容の別食事、訂正の版競合、所有者分離、不明栄養値と任意下書きの維持を検証します。`tests/direct-save-rpc.sql`は**使い捨てのローカルPostgreSQL専用**で、001〜003を適用し、OAuthクライアント・resource・aud・role・scopeの検査、他ユーザーへのアクセス拒否、直接テーブル書込拒否、delete/goals/day拒否を確認できます。本番では実行しないでください。
 
-既存の正規Web JWTのaud両形式、OAuthトークンのWeb API拒否、RLS、再送・版競合のチェックは維持しています。通常のPC表示と幅390pxで確認していますが、iPhone実機は未検証です。
+既存の正規Web JWTのaud両形式、OAuthトークンのWeb API拒否、RLS、再送・版競合のチェックは維持しています。通常のPC表示と幅390px・320px、食事の編集・保存・再読込、未記録日の表示、目標フォームを確認していますが、iPhone実機は未検証です。
 
 `npm run start` はproductionモードです。認証未設定では記録APIを拒否します。ローカル確認には `npm run dev` を使ってください。
 
@@ -133,9 +133,9 @@ values ('登録したクライアントID', 'https://アプリのホスト名/ap
 
 4. SupabaseのCustom Access Token Hookに `public.nutrilog_access_token_hook`を設定します。対象クライアントのJWTだけに署名済みの`resource`と`scope`を追加し、Supabase標準の`aud=authenticated`を維持します。
 5. ホスティングに`MCP_OAUTH_CLIENT_IDS=登録したクライアントID`を設定。ChatGPT側にOAuthクライアント情報を設定し、`openid`で認可します。認証情報を会話やGitに貼り付けないでください。
-6. `/.well-known/oauth-protected-resource/api/mcp`による発見、OAuth認可、食品検索、下書き作成、Web保存を端から端まで確認します。iPhoneでの利用可否も実アカウントで確認します。
+6. `003_mcp_direct_save.sql`を適用し、`/.well-known/oauth-protected-resource/api/mcp`による発見、OAuth認可、食品検索、直接登録・訂正、任意の下書きからのWeb保存を確認します。iPhoneでの利用可否も実アカウントで確認します。
 
-MCPは`search_foods`、`get_day`、`prepare_meal`、`prepare_correction`だけを公開します。確定保存・削除ツールはありません。下書きURLは不透明なUUIDで、食事文やトークンを含みません。閲覧には同じユーザーでのログインが必要で、24時間で失効します。通常のWeb APIおよびDBの確定書込RPCはOAuthクライアントのトークンを拒否します。
+MCPは`search_foods`、`get_day`、`register_meal`、`update_meal`、`prepare_meal`、`prepare_correction`の6ツールを公開し、ChatGPT側の更新後の一覧でも確認済みです。削除ツールはありません。下書きURLは不透明なUUIDで、食事文やトークンを含みません。閲覧には同じユーザーでのログインが必要で、24時間で失効します。通常のWeb APIはOAuthクライアントのトークンを拒否し、DBの書込RPCは登録済みクライアント・resource・aud・role・scopeを検査して登録・訂正だけを許可します。
 
 ## データ・設計の一次資料
 

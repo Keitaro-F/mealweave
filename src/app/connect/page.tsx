@@ -1,4 +1,4 @@
-import { Leaf, ArrowUpRight, CheckCircle2, CircleDashed } from 'lucide-react';
+import { Utensils, ArrowUpRight, CheckCircle2, CircleDashed } from 'lucide-react';
 import { MEALWEAVE_CHATGPT_URL, MEALWEAVE_PLUGIN_URL } from '@/lib/chatgpt';
 
 export const dynamic = 'force-dynamic';
@@ -8,7 +8,7 @@ export default function ConnectPage() {
   const configured = cloudReady && !!process.env.MCP_OAUTH_CLIENT_IDS;
 
   return <main className="support-shell">
-    <div className="support-brand"><Leaf size={22} />MealWeave</div>
+    <div className="support-brand"><Utensils size={22} />MealWeave</div>
     <a className="support-back" href="/">← 食事の記録へ</a>
     <section className="support-card">
       <h1>ChatGPTで記録</h1>
@@ -17,7 +17,7 @@ export default function ConnectPage() {
       {configured ? <div className="support-actions connect-actions"><a className="support-primary" href={MEALWEAVE_CHATGPT_URL} target="_blank" rel="noopener noreferrer">ChatGPTで食事を入力<ArrowUpRight size={16} /></a><a className="support-secondary" href="/">手入力する</a></div>
         : <p>{cloudReady ? '初回の連携設定と、ご本人によるChatGPT側での接続承認が必要です。' : 'このPCのローカル版です。ChatGPTからの入力には、クラウド環境への接続と初回設定が必要です。'}</p>}
       <ol className="connect-steps">
-        <li><strong>ChatGPTを開く</strong><p>上のボタンで、食事記録用の文章が入ったメッセージ欄を直接開きます。「チャットで試す」を押す必要はありません。</p></li>
+        <li><strong>ChatGPTを開く</strong><p>MealWeaveのボタンから入力欄を直接開けます。ChatGPTから始める場合は、<code>@MealWeave</code> と入力し、表示された候補を選んでください。</p></li>
         <li><strong>食べたものを続けて送る</strong><p>例えば「今日の朝食、バナナ1本と牛乳200g」。分量や日付などが曖昧な場合は、ChatGPTから確認します。</p></li>
         <li><strong>登録結果を確認する</strong><p>ChatGPTが「登録済み」と返したら完了です。食事履歴と栄養集計に反映され、あとから訂正できます。</p></li>
       </ol>

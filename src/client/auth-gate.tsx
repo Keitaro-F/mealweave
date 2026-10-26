@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { Leaf, ArrowRight, LogOut, LockKeyhole } from 'lucide-react';
+import { Utensils, ArrowRight, LogOut, LockKeyhole } from 'lucide-react';
 import { browserSupabase } from './api';
 import { passwordCallbackRedirect } from './password-flow';
 
@@ -47,9 +47,9 @@ export function AuthGate({ children, local = false }: { children: ReactNode; loc
   if (signedIn) return <><div className="support-session"><LockKeyhole size={12} /><span>プライベートな食事記録</span><button onClick={async () => {
     const result = await supabase!.auth.signOut(); if (result.error) setError('ログアウトできませんでした。');
   }}><LogOut size={13} />ログアウト</button></div>{error && <p role="alert">{error}</p>}{children}</>;
-  return <main className="support-shell"><div className="support-brand"><Leaf size={22} />MealWeave<span>FOOD & WELLBEING</span></div>
-    <section className="support-card support-login"><span className="support-eyebrow">WELCOME BACK</span><h1>食事の記録を、<br />あなたのペースで。</h1>
-    {supabase ? <><p>ログインして、いつもの記録を続けましょう。</p><form onSubmit={login}>
+  return <main className="support-shell"><div className="support-brand"><Utensils size={22} />MealWeave</div>
+    <section className="support-card support-login"><h1>ログイン</h1>
+    {supabase ? <><form onSubmit={login}>
       <label>メールアドレス<input type="email" autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} required /></label>
       <label>パスワード<input type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required /></label>
       {error && <p className="support-error" role="alert">{error}</p>}<button className="support-primary" disabled={busy}>{busy ? 'ログイン中…' : 'ログイン'}<ArrowRight size={16} /></button>

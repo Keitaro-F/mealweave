@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { Leaf, Mail } from 'lucide-react';
+import { Utensils, Mail } from 'lucide-react';
 import { browserSupabase } from './api';
 import { passwordRedirectUrl } from './password-flow';
 
@@ -20,8 +20,8 @@ export function PasswordRecovery() {
     } catch (e) { setError(e instanceof Error ? e.message : '通信できませんでした。接続を確認してください。'); }
     finally { setBusy(false); }
   }
-  return <main className="support-shell"><div className="support-brand"><Leaf size={22} />MealWeave<span>ACCOUNT ACCESS</span></div>
-    <section className="support-card support-login"><span className="support-eyebrow">PASSWORD RESET</span><h1>ログインできないときは。</h1>
+  return <main className="support-shell"><div className="support-brand"><Utensils size={22} />MealWeave</div>
+    <section className="support-card support-login"><h1>パスワードの再設定</h1>
       {sent ? <p role="status">登録済みのメールアドレスであれば、パスワード設定用のメールが届きます。迷惑メールフォルダもご確認ください。届かない場合は、時間をおいてお試しください。</p> : <><p>招待を受け取ったメールアドレスを入力してください。新しいパスワードを設定するためのリンクを送ります。</p>
         <form onSubmit={submit}><label>メールアドレス<input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} maxLength={254} required /></label>
           {error && <p className="support-error" role="alert">{error}</p>}

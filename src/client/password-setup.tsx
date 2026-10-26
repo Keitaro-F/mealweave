@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowRight, Check, Leaf } from 'lucide-react';
+import { ArrowRight, Check, Utensils } from 'lucide-react';
 import { browserSupabase } from './api';
 import { clearPasswordFlow, parsePasswordCallback, PASSWORD_PATH, savePassword, startPasswordFlow, type PasswordIdentity } from './password-flow';
 
@@ -44,9 +44,9 @@ export function PasswordSetup() {
     finally { setBusy(false); }
   }
 
-  return <main className="support-shell"><div className="support-brand"><Leaf size={22} />MealWeave<span>YOUR PRIVATE FOOD JOURNAL</span></div>
-    <section className="support-card support-login"><span className="support-eyebrow">{identity?.flow === 'invite' ? 'WELCOME TO MEALWEAVE' : 'ACCOUNT ACCESS'}</span>
-      <h1>{saved ? 'パスワードを設定しました。' : identity?.flow === 'invite' ? 'はじめに、パスワードを。' : 'パスワードを設定する'}</h1>
+  return <main className="support-shell"><div className="support-brand"><Utensils size={22} />MealWeave</div>
+    <section className="support-card support-login">
+      <h1>{saved ? 'パスワードを設定しました' : 'パスワードの設定'}</h1>
       {loading && <p role="status">メールのリンクを確認しています…</p>}
       {error && <p className="support-error" role="alert">{error}</p>}
       {identity && !saved && <><p>{identity.email} のパスワードを設定します。12文字以上で、他のサービスと異なるものをお使いください。</p>
