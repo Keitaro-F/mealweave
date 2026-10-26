@@ -22,7 +22,7 @@ iPhone・PCで使う食事・栄養管理アプリ。本人と身内15〜20人�
 
 **公開状況（2026年10月26日 JST）:** Web版・Supabase DBは本番配置済み。本人が指定した新しいメールアドレスで、管理画面からアカウントとパスワードを作成し、本人ログインとChatGPTの接続承認まで確認済みです。一般新規登録・匿名ログインは無効。旧招待先の未使用アカウントは残っており、停止は本人承認待ちです。
 
-**メール送信の設定:** Supabaseのcustom SMTP設定を保存・有効化済みです。送信元は`Fuelmetry <fuelmetry1@gmail.com>`、SMTPは`smtp.gmail.com:587`、ユーザー名は`fuelmetry1@gmail.com`です。2026年10月26日、本番のパスワード再設定APIで受付成功し、送信元Gmailの送信済み一覧で再設定メール1通を確認、宛先での受信も本人が確認済みです。新規招待から本人のパスワード設定までの一連の動作は未検証です。パスワードは本人が管理し、会話やGitには保存しません。
+**メール送信の設定:** Supabaseのcustom SMTP設定を保存・有効化済みです。送信元は`Fuelmetry <fuelmetry1@gmail.com>`、SMTPは`smtp.gmail.com:587`、ユーザー名は`fuelmetry1@gmail.com`です。2026年10月26日、本番のパスワード再設定APIで受付成功し、送信元Gmailの送信済み一覧で再設定メール1通を確認、宛先での受信も本人が確認済みです。新規招待も本人が許可したテスト用アドレスへ1通送信し、受信と招待リンクから対象アカウントのパスワード設定画面への遷移を確認済みです。受信者によるパスワード設定完了は確認待ちです。パスワードは本人が管理し、会話やGitには保存しません。
 
 **ChatGPT連携の確認状況:** OAuth接続、食品検索、下書き作成、Web確認画面は実機確認済み。本人が保存した食事をWeb画面とChatGPTの読取で確認できています。公式ページで使われる`?prompt=`形式で、食事記録用の文章が入った通常Chatの入力欄を直接開けます。プラグインを明示選択しない新規会話からもFuelmetryの読取が呼ばれることを確認しました。個々の会話でツールが選ばれない場合は`@Fuelmetry`を選ぶ案内を残しています。
 
@@ -104,7 +104,7 @@ Supabase Free＋Vercel Hobbyを利用しています。有料プラン・追加�
 以下は新しい環境を再構築する際の手順です。
 
 1. Supabase Freeプロジェクトを作成し、`001_nutrilog.sql`をSQL Editorで実行します。個人用メールアドレスとパスワードのユーザーを作成し、一般の新規登録は無効化します。パスワードはユーザー本人が設定します。
-2. VercelのHobbyプロジェクトでNext.js・Node 24系を選び、Production環境に`NEXT_PUBLIC_SUPABASE_URL`と`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`をビルド前に設定します。これらはブラウザ用コードに埋め込まれるため、変更後は再デプロイが必要です。service_roleキーは使用しません。CLI公開では`.vercelignore`でアプリとビルド設定だけをアップロードし、Git経由では`.gitignore`によるDB・環境変数の除外を維持します。
+2. VercelのHobbyプロジェクトでNext.js・Node 24系を選び、Production環境に`NEXT_PUBLIC_SUPABASE_URL`と`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`をビルド前に設定します。これらはブラウザ用コードに埋め込まれるため、変更後は再デプロイが必要です。Vercelやブラウザにはservice_roleキーを設定しません。公開時は`.vercelignore`でアプリ・ビルド設定・招待機能の共通処理を含め、`.gitignore`でもDB・環境変数の除外を維持します。
 3. `NUTRILOG_LOCAL_MODE=false`、`APP_URL=https://アプリのホスト名`を設定します。Supabase AuthのSite URLも同じ値にします。まずWebログインと保存・再読込・別端末同期・所有者分離を確認します。
 4. 個人の食事データを入れる前に、テスト記録でmigration/RLS・競合制御を検証します。本番JWTによる操作検証は本人の初回ログイン後に実施します。
 
@@ -119,6 +119,8 @@ Supabase Free＋Vercel Hobbyを利用しています。有料プラン・追加�
 - パスワード更新は操作ごとの独立セッションを使用し、別タブでアカウントが切り替わっても別のユーザーのパスワードを変更しません。
 
 Edge Functionのデプロイ対象は `supabase/functions/fuelmetry-admin-invitations/index.ts` と、その相対依存である `supabase/functions/_shared/admin-invitations.ts` です。`verify_jwt=true` を有効にし、関数内でも検証を行います。Supabaseの無料枠内で利用し、新たな有料サービスは使用しません。
+
+2026年10月26日、招待機能のWeb版とEdge Functionを本番へ配置しました。自動テスト102件と本番ビルドが成功し、未ログインでの管理用APIの読取・招待操作、およびEdge Functionの直接呼出が401で拒否されることを本番で確認済みです。管理者で一覧取得・招待送信、メール受信、招待先本人のパスワード設定画面への遷移、一般ユーザーへの切替時に管理者メニュー・ユーザー一覧が消えてアクセス拒否になることを実機確認しました。375px幅でも招待フォームを表示確認済みです。受信者によるパスワード設定完了と、そのパスワードでの再ログインは確認待ちです。
 
 ## ChatGPT連携の利用と設定
 
