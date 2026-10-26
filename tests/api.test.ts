@@ -59,7 +59,7 @@ test('JSON body parser enforces content type, valid object, and actual streamed 
  assert.equal(response.status, 500); assert.ok(!JSON.stringify(await response.json()).includes('secret'));
 });
 
-test('MCP stateless transport initializes, lists only read/draft tools, and cannot commit or target another owner', async () => {
+test('MCP stateless transport lists direct-save and draft tools while drafts remain private and uncommitted', async () => {
  const dir = mkdtempSync(join(tmpdir(), 'nutrilog-mcp-test-')); const path = join(dir, 'test.sqlite');
  const store = new LocalStore(path, 'owner-a'); const other = new LocalStore(path, 'owner-b');
  const meal: MealInput = { date: '2026-10-25', slot: 'lunch', title: '昼食', notes: '', items: [{ foodId: FOODS[0].id, grams: 100, quantityBasis: 'weighed' }] };
@@ -80,7 +80,7 @@ test('MCP stateless transport initializes, lists only read/draft tools, and cann
   const initialization = await rpc('initialize', { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'test', version: '1' } });
   assert.equal(initialization.result.serverInfo.name, 'MealWeave');
   const listing = await rpc('tools/list');
-  assert.deepEqual(listing.result.tools.map((tool: { name: string }) => tool.name).sort(), ['get_day', 'prepare_correction', 'prepare_meal', 'search_foods']);
+  assert.deepEqual(listing.result.tools.map((tool: { name: string }) => tool.name).sort(), ['get_day', 'prepare_correction', 'prepare_meal', 'register_meal', 'search_foods', 'update_meal']);
   const prepared = await rpc('tools/call', { name: 'prepare_meal', arguments: { meal } });
   assert.ok(!prepared.result.isError);
   const draft = prepared.result.structuredContent;
