@@ -22,6 +22,7 @@ export default function ConnectPage() {
         <li><strong>登録結果を確認する</strong><p>ChatGPTが「登録済み」と返したら完了です。食事履歴と栄養集計に反映され、あとから訂正できます。</p></li>
       </ol>
       <div className="connect-save-note"><strong>登録はChatGPT内で完了します。</strong><p>MealWeaveへのコピー＆ペーストや保存確認は不要です。ChatGPT側の権限確認が表示される場合は、その案内に従ってください。「下書き」と依頼した場合は、従来どおり確認リンクから保存できます。</p></div>
+      <details className="connect-settings" style={{ marginTop: 24 }}><summary>「いつもの食品」を登録する</summary><p>「このプロテインをマイ食品に保存して。1杯30gで、栄養表示は…」のように商品名・分量・栄養値を送ります。次からは「いつものプロテイン1杯」で保存済みの食品を検索して使えます。候補が複数あるときは確認します。</p><p>マイ食品の登録だけでは食事記録は増えません。Web画面上部の「マイ食品」からも登録・編集できます。</p></details>
       <details className="connect-settings" style={{ marginTop: 24 }}><summary>MealWeaveが呼ばれないとき</summary><p>接続したChatGPTアカウントを使っているか確認してください。入力欄に <code>@MealWeave</code> と入力し、候補から選ぶ方法でも利用できます。</p><a className="support-secondary" href={MEALWEAVE_PLUGIN_URL} target="_blank" rel="noopener noreferrer">連携設定を開く<ArrowUpRight size={16} /></a></details>
       <small>同じMealWeaveアカウントのiPhoneとPCで記録を共有できます。追加の有料モデルAPIは使用していません。</small>
       {!configured && <div className="support-actions"><a className="support-primary" href="/">食事を手入力する<ArrowUpRight size={16} /></a></div>}

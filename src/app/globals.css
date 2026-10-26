@@ -6,8 +6,8 @@
   --muted: #68686f;
   --line: #dedee1;
   --soft: #f0f0f1;
-  --protein: #567b9d;
-  --protein-text: #466783;
+  --protein: #b46f70;
+  --protein-text: #99585b;
   --fat: #a8782e;
   --fat-text: #896022;
   --carbs: #81709d;
@@ -423,4 +423,51 @@ small { font-size: 12px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* Saved personal foods are separate from meal records. */
+.my-food-subheading { font-size: 16px; font-weight: 550; margin-bottom: 13px; overflow-wrap: anywhere; }
+.my-food-intro { font-size: 13px !important; color: var(--muted); line-height: 1.8; margin-bottom: 21px; }
+.my-food-toolbar { display: flex; gap: 10px; margin-bottom: 19px; }
+.my-food-toolbar .food-search { flex: 1; min-width: 0; }
+.my-food-caption { font-size: 12px !important; color: var(--muted); line-height: 1.8; margin-top: 16px; }
+.my-food-nutrient-note { margin: 0 0 16px; }
+.my-food-editor fieldset { min-width: 0; border: 0; padding: 0; margin: 0; }
+.my-food-editor fieldset:disabled { opacity: .65; }
+.my-food-list { border-top: 1px solid var(--line); }
+.my-food-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 17px 0; border-bottom: 1px solid var(--line); }
+.my-food-row > div:first-child { min-width: 0; }
+.my-food-row h3 { font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+.my-food-row p { font-size: 12px; color: var(--muted); margin: 3px 0; overflow-wrap: anywhere; }
+.my-food-row > div > span { display: block; font-size: 12px; color: var(--muted); margin-top: 5px; }
+.my-food-row-actions { display: flex; gap: 5px; flex-shrink: 0; }
+.my-food-row-actions .icon-button { background: transparent; }
+.my-food-empty { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 118px; padding: 20px 12px; font-size: 13px !important; color: var(--muted); text-align: center; }
+.my-food-load-error { padding: 15px 12px; font-size: 13px; color: var(--danger); }
+.my-food-load-error .text-button { padding-left: 0; }
+.my-food-notice { display: flex; align-items: center; gap: 7px; margin-bottom: 16px; font-size: 13px !important; color: var(--ink); }
+.food-source-tabs { display: flex; gap: 18px; margin: 0 0 15px; border-bottom: 1px solid var(--line); }
+.food-source-tabs button { background: transparent; min-height: 44px; padding: 8px 0 11px; color: var(--muted); font-size: 13px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.food-source-tabs button.selected { color: var(--ink); border-bottom-color: var(--ink); font-weight: 500; }
+.my-food-picker:not([hidden]) { margin-top: 13px; }
+.my-food-picker .food-result > span { min-width: 0; overflow-wrap: anywhere; }
+.my-food-picker .my-food-caption { margin-top: 10px; }
+@media (max-width: 900px) {
+  .header-nav { gap: 13px; }
+}
+@media (max-width: 600px) {
+  .header-inner { gap: 5px 14px; }
+  .header-nav { flex-wrap: wrap; gap: 6px 14px; }
+  .my-food-toolbar { gap: 8px; }
+  .my-food-toolbar .button { padding-left: 12px; padding-right: 12px; }
+  .my-food-row { gap: 10px; }
+  .my-food-row-actions { gap: 2px; }
+  .my-food-row-actions .icon-button { border: 0; }
+}
+@media (max-width: 360px) {
+  .header-nav { justify-content: space-between; gap: 4px 8px; }
+  .header-nav > a[href='/connect'] > span, .header-nav > button:last-child > span { display: none; }
+  .header-nav > a[href='/connect'], .header-nav > button:last-child { width: 44px; min-width: 44px; }
+  .my-food-row { align-items: flex-start; }
+  .my-food-row-actions { gap: 0; }
 }

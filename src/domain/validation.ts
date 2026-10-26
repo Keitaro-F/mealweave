@@ -31,6 +31,15 @@ export function validateDate(value: unknown): string {
   return value;
 }
 
+/** Inclusive range, limited to one year so normal views cannot fetch all history. */
+export function validateDateRange(startValue: unknown, endValue: unknown): { start: string; end: string } {
+  const start = validateDate(startValue);
+  const end = validateDate(endValue);
+  const days = (Date.parse(`${end}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 86_400_000 + 1;
+  if (days < 1 || days > 366) throw new Error('取得期間は開始日から終了日までの1〜366日で指定してください。');
+  return { start, end };
+}
+
 function boundedText(value: unknown, max: number, label: string, fallback?: string): string {
   if (value === undefined && fallback !== undefined) return fallback;
   if (typeof value !== 'string' || value.length > max) throw new Error(`${label}は${max}文字以内で入力してください。`);

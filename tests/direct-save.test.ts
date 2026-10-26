@@ -74,7 +74,7 @@ test('MCP schema rejects malformed writes, preserves unknown nutrition, and reta
   const store = new LocalStore(':memory:', 'owner'); const session = await connect(store);
   try {
     const { tools } = await session.client.listTools();
-    assert.equal(tools.length, 6);
+    assert.equal(tools.length, 8);
     assert.equal(tools.find(t => t.name === 'register_meal')?.annotations?.readOnlyHint, false);
     assert.equal(tools.find(t => t.name === 'register_meal')?.annotations?.idempotentHint, true);
     assert.equal(tools.find(t => t.name === 'update_meal')?.annotations?.destructiveHint, true);

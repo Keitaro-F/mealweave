@@ -4,7 +4,7 @@ import type { ExtraNutrientKey, Meal, MealItem, MealItemInput, NutrientKey, Nutr
 
 export const NUTRIENT_META: { key: NutrientKey; label: string; unit: string; color: string; goalType: 'target' | 'limit' }[] = [
   { key: 'energyKcal', label: 'エネルギー', unit: 'kcal', color: '#d87942', goalType: 'target' },
-  { key: 'proteinG', label: 'たんぱく質', unit: 'g', color: '#5b877a', goalType: 'target' },
+  { key: 'proteinG', label: 'たんぱく質', unit: 'g', color: '#bd5b64', goalType: 'target' },
   { key: 'fatG', label: '脂質', unit: 'g', color: '#c2994c', goalType: 'target' },
   { key: 'carbsG', label: '炭水化物', unit: 'g', color: '#8d8cbd', goalType: 'target' },
   { key: 'fiberG', label: '食物繊維', unit: 'g', color: '#799357', goalType: 'target' },

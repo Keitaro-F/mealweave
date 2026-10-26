@@ -1,6 +1,6 @@
 # MealWeave
 
-iPhone・PCで使う個人用の食事・栄養管理アプリ。Web初期版をVercel Hobby＋Supabase Freeで公開済みです。
+iPhone・PCで使う食事・栄養管理アプリ。本人と身内15〜20人での利用を想定し、ユーザーごとに記録を分離します。Web版をVercel Hobby＋Supabase Freeで公開しています。
 
 **本番URL:** https://mealweave-keitaro.vercel.app
 
@@ -12,6 +12,9 @@ iPhone・PCで使う個人用の食事・栄養管理アプリ。Web初期版を
 - 日付・朝食／昼食／夕食／間食ごとの表示。白・黒・グレーを基調とし、栄養素のラベルと進捗バーを項目別に色分けしています。
 - エネルギー、PFC、食物繊維、食塩相当量の日別集計と手動目標。目標の初期値は未設定。
 - 文科省の公式データに基づく12食品、食品表示からの任意食品入力。
+- ユーザー別のマイ食品。商品名・別名・1回量・栄養値・出典をWeb／ChatGPTから登録・編集でき、食事に呼び出せます。
+- 日別・指定期間（最大366日）のDB取得。全履歴取得は明示的なJSON書き出し時のみ。
+- 下書きは失効7日後、操作結果の食品コピーは処理7日後に自動整理。食事履歴とマイ食品は保持。
 - 栄養値の不明（null）、食品・重量の推定、出典を保持。取得した追加のビタミン・ミネラルは記録に保存。
 - 未記録・記録中・記録完了・食事なしを区別。過去の記録を変更すると完了状態を解除。
 - SQLite永続化、JSONエクスポート、Supabase保存アダプタとSQL/RLS。
@@ -51,6 +54,8 @@ npm run build
 
 認証境界・栄養計算・保存・MCPの自動テストがあります。直接保存の追加では、即時保存、同じrequestIdの再送、内容の異なる再送の拒否、同内容の別食事、訂正の版競合、所有者分離、不明栄養値と任意下書きの維持を検証します。`tests/direct-save-rpc.sql`は**使い捨てのローカルPostgreSQL専用**で、001〜003を適用し、OAuthクライアント・resource・aud・role・scopeの検査、他ユーザーへのアクセス拒否、直接テーブル書込拒否、delete/goals/day拒否を確認できます。本番では実行しないでください。
 
+`tests/storage-rpc.sql`も使い捨てDB専用です。新migrationのCron設定直前までをPGliteで実行し、マイ食品のRLS、範囲取得、入力検証、7日の境界、済印保持を検証します。新機能はAPI・MCP・SQLite・Supabaseアダプタの自動テストも対象です。2026年10月26日の変更では73件と本番ビルドが成功。320px・390px幅でマイ食品の作成・編集・食事への追加と、既存の食事スナップショットの保持をブラウザ確認しました。iPhone実機の検証は含みません。
+
 既存の正規Web JWTのaud両形式、OAuthトークンのWeb API拒否、RLS、再送・版競合のチェックは維持しています。通常のPC表示と幅390px・320px、食事の編集・保存・再読込、未記録日の表示、目標フォームを確認していますが、iPhone実機は未検証です。
 
 `npm run start` はproductionモードです。認証未設定では記録APIを拒否します。ローカル確認には `npm run dev` を使ってください。
@@ -78,6 +83,12 @@ Next.js App Router・React・TypeScriptを使用。初期画面は通常のCSS�
 
 記録時の食品名・栄養値・出典をスナップショットとして保存します。変更しない食品は過去の値を維持します。食品や重量を変更すると、その食品を現在のカタログで再計算します。訂正は版番号をチェックし、通信再送は操作IDで重複登録を防ぎます。削除は確認ダイアログ後に行われ、復元機能はありません。
 
+マイ食品は`nutrilog_my_foods`にユーザー別で保存します。Webは1回量当たりの栄養値を入力し、内部では100g当たりへ換算します。ChatGPTの`save_my_food`は100g当たりの栄養値と1回量を受け付けます。不明はnullです。保存済み食品を編集・削除しても、過去の食事のスナップショットは変わりません。標準食品カタログは引き続きコード内の共有データです。
+
+日表示は`nutrilog_get_range`で当日の行だけを取得します。Web APIは`/api/state?date=YYYY-MM-DD`または`?start=YYYY-MM-DD&end=YYYY-MM-DD`を受け付け、両端を含む最大366日です。週・月の表示画面そのものは未実装です。
+
+補助データの整理はSupabaseのpg_cronで毎日04:00 JSTに実行します。下書きは24時間で失効し、その7日後に削除。処理結果のJSONは成功から7日経過後にnullにします。古い操作の再送で二重登録されないよう、ユーザー・操作ID・内容のハッシュ・時刻の小さな済印は保持します。7日後の再送には「処理済み、履歴で確認」を返し、新しいIDで自動実行しません。既存処理記録には移行日から7日間の猶予を付けます。自分のCronジョブのログも7日で整理し、食事履歴・目標・マイ食品は自動削除しません。SQLiteではアクセス時に1日間隔で同じ整理をします。容量不足時の有料化や履歴削除は別途判断します。
+
 ## 本番環境と再設定手順
 
 Supabase Free＋Vercel Hobbyを利用しています。有料プラン・追加オプションは契約していません。
@@ -85,6 +96,7 @@ Supabase Free＋Vercel Hobbyを利用しています。有料プラン・追加�
 - Vercel: `keitaro-fs-projects/mealweave-keitaro`、Node 24、Next.js、関数リージョン`hnd1`。
 - Supabase: 組織`Keitaro Fujita`、新規プロジェクト`MealWeave`（`sskfaeoyoymavwgydxym`）、東京リージョン。
 - `001_nutrilog.sql`〜`003_mcp_direct_save.sql`は適用済み。003は直接保存のRPC許可条件を更新します。本番では専用の一時ユーザーを使ったトランザクションで登録・訂正・再送・競合・所有者分離・OAuthの操作制限を確認し、全変更をROLLBACK済みです。**作成済みDBへ001を再実行しないでください。**
+- 追加migration `20261026035053_my_foods_retention_and_date_range.sql`も本番適用済み。マイ食品・範囲取得・補助データの整理を追加しました。pg_cron 1.6.4と有効な日次ジョブを確認し、整理関数の手動実行も成功。既存食事5件・処理記録9件・下書き2件は維持されています。時刻による初回の自動実行はこれからです。
 - 本番環境変数はVercelに設定済み。`.env.local`はローカル確認用のままです。
 - GitHub: [Keitaro-F/mealweave](https://github.com/Keitaro-F/mealweave)（private）。ローカルの`origin`を接続し、コミット履歴を保持して`main`と`codex/mealweave-production`をpush済み。既定ブランチは`main`です。
 - Vercelは上記GitHubリポジトリに接続済み。本番ブランチは`main`で、以後そのブランチへのpushが本番デプロイの対象です。既存の会社関連リポジトリや他のクラウドプロジェクトは変更していません。
@@ -106,6 +118,8 @@ Supabase OAuth 2.1 Serverを利用します。公式案内では現在全プラ�
 2. 食事区分・食品と分量を続けて入力し、送信します。
 3. ChatGPTの登録成功の返答で完了。食事履歴と日別集計に反映されます。アプリを開いて保存ボタンを押す必要はありません。
 4. ツールが呼ばれない場合は、入力欄で`@MealWeave`を候補から選んで再度依頼します。追加の権限確認がChatGPTに表示された場合はその案内に従います。
+
+マイ食品は「このプロテインを『いつものプロテイン』として保存して。1杯30g、栄養表示は…」のように依頼します。その後「いつものプロテイン1杯」で`search_my_foods`から本人の登録食品を探して使えます。複数候補・未登録・分量不明の場合は会話で確認します。「食べた」という入力だけでマイ食品の基準を勝手に更新しません。
 
 `register_meal` / `update_meal`は操作ごとのUUID requestIdを必須とし、通信再送では同じキーと内容を使います。異なる食事は同じ内容でも別キーで保存できます。訂正には最新revisionを要求します。直接保存を許すのは、登録済みOAuth client_idとresource、authenticatedのaud/role、openid scopeが一致する呼出だけです。削除や目標・日付状態の変更はOAuthから拒否します。
 
@@ -135,7 +149,7 @@ values ('登録したクライアントID', 'https://アプリのホスト名/ap
 5. ホスティングに`MCP_OAUTH_CLIENT_IDS=登録したクライアントID`を設定。ChatGPT側にOAuthクライアント情報を設定し、`openid`で認可します。認証情報を会話やGitに貼り付けないでください。
 6. `003_mcp_direct_save.sql`を適用し、`/.well-known/oauth-protected-resource/api/mcp`による発見、OAuth認可、食品検索、直接登録・訂正、任意の下書きからのWeb保存を確認します。iPhoneでの利用可否も実アカウントで確認します。
 
-MCPは`search_foods`、`get_day`、`register_meal`、`update_meal`、`prepare_meal`、`prepare_correction`の6ツールを公開し、ChatGPT側の更新後の一覧でも確認済みです。削除ツールはありません。下書きURLは不透明なUUIDで、食事文やトークンを含みません。閲覧には同じユーザーでのログインが必要で、24時間で失効します。通常のWeb APIはOAuthクライアントのトークンを拒否し、DBの書込RPCは登録済みクライアント・resource・aud・role・scopeを検査して登録・訂正だけを許可します。
+MCPは`search_foods`、`search_my_foods`、`save_my_food`、`get_day`、`register_meal`、`update_meal`、`prepare_meal`、`prepare_correction`の8ツールを公開します。削除ツールはありません。下書きURLは不透明なUUIDで、食事文やトークンを含みません。閲覧には同じユーザーでのログインが必要で、24時間で失効します。通常のWeb APIはOAuthクライアントのトークンを拒否し、DBの書込RPCは登録済みクライアント・resource・aud・role・scopeを検査して食事の登録・訂正とマイ食品保存を許可します。
 
 ## データ・設計の一次資料
 

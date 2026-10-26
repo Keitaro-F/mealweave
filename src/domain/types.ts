@@ -14,6 +14,18 @@ export type Food = {
 };
 export type MealSlot = 'breakfast' | 'lunch' | 'dinner' | 'snack';
 export type CustomFood = { name: string; per100g: Nutrients; sourceUrl?: string };
+export type MyFoodInput = CustomFood & {
+  aliases: string[];
+  portionGrams: number;
+  portionLabel: string;
+  notes: string;
+};
+export type MyFood = MyFoodInput & {
+  id: string;
+  revision: number;
+  createdAt: string;
+  updatedAt: string;
+};
 export type MealItemInput = {
   foodId: string;
   grams: number;

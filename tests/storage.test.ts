@@ -70,7 +70,7 @@ test('data and null nutrient values survive reopen; drafts are private and revis
   assert.deepEqual((await store.exportData()).goals, goals);
   assert.deepEqual(await store.getDraft(draft.id), draft);
   if (nullable) assert.ok(Object.values(meal.items[0].nutrients).includes(null));
-  assert.deepEqual(await other.exportData(), { meals: [], goals: EMPTY_NUTRIENTS, days: {} });
+  assert.deepEqual(await other.exportData(), { meals: [], goals: EMPTY_NUTRIENTS, days: {}, myFoods: [] });
  } finally { store.close(); other?.close(); rmSync(dir, { recursive: true, force: true }); }
 });
 
