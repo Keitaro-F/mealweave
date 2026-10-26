@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createClient } from '@supabase/supabase-js';
-import { parsePasswordCallback, passwordCallbackRedirect, passwordRedirectUrl, PASSWORD_FLOW_KEY, startPasswordFlow, savePassword, validatePassword, type PasswordAuth } from '../src/client/password-flow';
+import { parsePasswordCallback, passwordCallbackRedirect, passwordRedirectUrl, PASSWORD_FLOW_KEY, startPasswordFlow, savePassword, savePasswordWithSession, validatePassword, type PasswordAuth } from '../src/client/password-flow';
 
 const href = 'https://mealweave.example/auth/password#type=invite&access_token=access&refresh_token=refresh&token_type=bearer';
 const user = { id: '11111111-1111-4111-8111-111111111111', email: 'owner@example.com' };
@@ -89,4 +89,49 @@ test('real supabase-js implicit invite flow verifies token and updates password 
  assert.deepEqual(calls.find(call => call.method === 'PUT')?.body, { password: 'new-real-sdk-password', code_challenge: null, code_challenge_method: null });
  assert.ok(calls.length >= 3);
  assert.ok(calls.every(call => call.authorization === `Bearer ${token}`));
+});
+
+test('password operation rejects a switched session or failed snapshot before updating', async () => {
+ const isolated = fakeAuth(); let created = 0;
+ const createAuth = () => { created++; return isolated; };
+ const identity = { userId: user.id, flow: 'invite' as const };
+ const source = { async getSession() { return { data: { session: { user: { id: 'different-user' }, access_token: 'synthetic', refresh_token: 'synthetic' } }, error: null }; } };
+ await assert.rejects(savePasswordWithSession(source, createAuth, identity, 'a-new-password-1234', 'a-new-password-1234'), /ログイン状態が変わりました/);
+ assert.equal(created, 0);
+ source.getSession = async () => ({ data: { session: { user, access_token: 'synthetic', refresh_token: 'synthetic' } }, error: null });
+ isolated.setSession = async () => ({ data: { session: null }, error: new Error('private token details') });
+ await assert.rejects(savePasswordWithSession(source, createAuth, identity, 'a-new-password-1234', 'a-new-password-1234'), /ログイン状態を確認できませんでした/);
+ assert.equal(isolated.writes, 0);
+});
+
+test('real SDK password operation stays on verified user when shared session switches before update', async () => {
+ const other = { id: '22222222-2222-4222-8222-222222222222', email: 'other@example.com' };
+ const tokenFor = (id: string) => [Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url'), Buffer.from(JSON.stringify({ sub: id, exp: Math.floor(Date.now() / 1000) + 3600, aud: 'authenticated' })).toString('base64url'), 'test-signature'].join('.');
+ const initialToken = tokenFor(user.id); const otherToken = tokenFor(other.id);
+ const writes: string[] = [];
+ const makeClient = (storageKey: string) => createClient('https://test.supabase.co', 'sb_publishable_test', {
+  auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey },
+  global: { fetch: async (input, init) => {
+   const request = new Request(input, init);
+   assert.equal(new URL(request.url).pathname, '/auth/v1/user');
+   const authorization = request.headers.get('authorization');
+   assert.ok(authorization === `Bearer ${initialToken}` || authorization === `Bearer ${otherToken}`);
+   const current = authorization === `Bearer ${initialToken}` ? user : other;
+   if (request.method === 'PUT') writes.push(current.id);
+   return Response.json({ ...current, aud: 'authenticated', role: 'authenticated', created_at: new Date().toISOString(), app_metadata: {}, user_metadata: {} });
+  } },
+ });
+ const shared = makeClient('password-race-shared');
+ const isolated = makeClient('password-race-operation');
+ await shared.auth.setSession({ access_token: initialToken, refresh_token: 'synthetic-initial-refresh' });
+ const getVerifiedUser = isolated.auth.getUser.bind(isolated.auth);
+ isolated.auth.getUser = async () => {
+  const verified = await getVerifiedUser();
+  // Model another tab signing in after A is verified, before password PUT.
+  await shared.auth.setSession({ access_token: otherToken, refresh_token: 'synthetic-other-refresh' });
+  return verified;
+ };
+ await savePasswordWithSession(shared.auth, () => isolated.auth, { userId: user.id, flow: 'invite' }, 'a-new-password-1234', 'a-new-password-1234');
+ assert.deepEqual(writes, [user.id]);
+ assert.equal((await shared.auth.getSession()).data.session?.user.id, other.id);
 });

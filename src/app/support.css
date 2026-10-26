@@ -24,6 +24,7 @@
 .support-loading { min-height: 70vh; display: grid; place-items: center; color: #67676f; }
 .support-session { display: flex; justify-content: flex-end; gap: 8px; align-items: center; font-size: 12px; color: #67676f; background: #f4f4f5; padding: 0 24px; border-bottom: 1px solid #e4e4e7; }
 .support-session button { margin-left: 8px; min-height: 44px; display: flex; gap: 5px; align-items: center; background: none; border: 0; cursor: pointer; color: #52525b; font: inherit; }
+.support-session a { display: inline-flex; align-items: center; min-height: 44px; margin-left: 8px; color: #3f3f46; text-decoration: underline; text-underline-offset: 3px; }
 .support-back { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: #52525b; text-decoration: none; }
 .support-back:hover { text-decoration: underline; }
 .support-code { display: block; padding: 14px; background: #f4f4f5; border-radius: 7px; overflow-wrap: anywhere; font-size: 12px; color: #52525b; }
@@ -41,7 +42,7 @@
 .support-stat small { display: inline; font-size: 12px; margin-left: 4px; }
 .support-note { white-space: pre-wrap; overflow-wrap: anywhere; }
 .support-card .support-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; border-radius: 6px; background: #f4f4f5; padding: 6px 10px; color: #52525b; }
-.support-shell :is(button, a, input, summary):focus-visible, .support-session button:focus-visible { outline: 2px solid #567b9d; outline-offset: 3px; }
+.support-shell :is(button, a, input, summary):focus-visible, .support-session :is(button, a):focus-visible { outline: 2px solid #567b9d; outline-offset: 3px; }
 .support-data { max-width: 100%; overflow: auto; }
 .connect-steps { margin: 28px 0; }
 .connect-steps > li { padding-left: 6px; }
@@ -59,7 +60,7 @@
   .support-card h1 { font-size: 25px; }
   .support-brand { margin-bottom: 20px; }
   .support-login { margin: 24px auto; }
-  .support-session { padding: 0 16px; }
+  .support-session { padding: 0 16px; flex-wrap: wrap; gap: 0 8px; }
   .support-stats { grid-template-columns: repeat(2, 1fr); }
   .support-table th, .support-table td { padding: 12px 5px; font-size: 12px; }
   .connect-actions > a { flex: 1 1 160px; }

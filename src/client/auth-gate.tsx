@@ -1,15 +1,16 @@
 'use client';
 
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { Fragment, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Utensils, ArrowRight, LogOut, LockKeyhole } from 'lucide-react';
 import { browserSupabase } from './api';
 import { passwordCallbackRedirect } from './password-flow';
+import { AdminLink } from './admin-link';
 
 export function AuthGate({ children, local = false }: { children: ReactNode; local?: boolean }) {
   const [ready, setReady] = useState(local);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [signedIn, setSignedIn] = useState(false);
+  const [sessionUserId, setSessionUserId] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const supabase = browserSupabase();
@@ -23,13 +24,16 @@ export function AuthGate({ children, local = false }: { children: ReactNode; loc
     }
     if (!supabase) { setReady(true); return; }
     let active = true;
+    let sessionEventReceived = false;
     supabase.auth.getSession().then(({ data, error }) => {
-      if (!active) return;
-      setSignedIn(!!data.session); setReady(true);
+      if (!active || sessionEventReceived) return;
+      setSessionUserId(data.session?.user.id ?? null); setReady(true);
       if (error) setError('ログイン状態を確認できませんでした。');
     });
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSignedIn(!!session); setReady(true);
+      if (!active) return;
+      sessionEventReceived = true;
+      setSessionUserId(session?.user.id ?? null); setReady(true);
     });
     return () => { active = false; data.subscription.unsubscribe(); };
   }, [supabase]);
@@ -44,9 +48,9 @@ export function AuthGate({ children, local = false }: { children: ReactNode; loc
   }
   if (local && !supabase) return <>{children}</>;
   if (!ready) return <div className="support-loading" role="status">Fuelmetry を開いています…</div>;
-  if (signedIn) return <><div className="support-session"><LockKeyhole size={12} /><span>プライベートな食事記録</span><button onClick={async () => {
+  if (sessionUserId) return <Fragment key={sessionUserId}><div className="support-session"><LockKeyhole size={12} /><span>プライベートな食事記録</span><AdminLink /><button onClick={async () => {
     const result = await supabase!.auth.signOut(); if (result.error) setError('ログアウトできませんでした。');
-  }}><LogOut size={13} />ログアウト</button></div>{error && <p role="alert">{error}</p>}{children}</>;
+  }}><LogOut size={13} />ログアウト</button></div>{error && <p role="alert">{error}</p>}{children}</Fragment>;
   return <main className="support-shell"><div className="support-brand"><Utensils size={22} />Fuelmetry</div>
     <section className="support-card support-login"><h1>ログイン</h1>
     {supabase ? <><form onSubmit={login}>

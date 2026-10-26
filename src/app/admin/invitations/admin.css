@@ -1,0 +1,40 @@
+.admin-shell { max-width: 880px; }
+.admin-shell .support-back { gap: 7px; }
+.admin-heading { margin: 22px 0 24px; }
+.admin-heading > span { color: #71717a; font-size: 12px; }
+.admin-heading h1 { margin-top: 5px; font-size: 28px; font-weight: 650; letter-spacing: -.7px; line-height: 1.4; }
+.admin-shell .support-card h2 { margin-bottom: 10px; font-weight: 600; }
+.admin-invite-form { margin-top: 24px; }
+.admin-invite-form label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 500; }
+.admin-invite-fields { display: flex; align-items: stretch; gap: 10px; }
+.admin-invite-fields input { flex: 1; width: 100%; min-width: 0; min-height: 46px; padding: 10px 12px; border: 1px solid #d4d4d8; border-radius: 7px; background: #fff; font-size: 16px; }
+.admin-invite-fields input:disabled { background: #f4f4f5; color: #71717a; }
+.admin-invite-fields button { flex-shrink: 0; }
+.admin-shell .admin-notice { margin-top: 20px; padding: 15px 17px; border: 1px solid #d4d4d8; border-radius: 8px; background: #f4f4f5; overflow-wrap: anywhere; }
+.admin-notice + .support-secondary { margin-top: 16px; }
+.admin-notice strong { display: block; margin-bottom: 5px; font-size: 14px; font-weight: 600; }
+.admin-shell .admin-notice p { font-size: 13px; }
+.admin-shell .admin-success small { margin-top: 10px; }
+.admin-list-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 10px; }
+.admin-shell .admin-list-heading h2 { margin: 0; }
+.admin-list-heading button { flex-shrink: 0; padding: 8px 12px; font-size: 12px; }
+.admin-shell .admin-users-card > p { font-size: 12px; }
+.admin-users { list-style: none; padding: 0 !important; margin: 22px 0 0; border-top: 1px solid #e4e4e7; }
+.admin-shell .admin-users li { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin: 0; padding: 17px 0; border-bottom: 1px solid #e4e4e7; }
+.admin-user-email { min-width: 0; color: #27272a; font-size: 14px; overflow-wrap: anywhere; }
+.admin-user-status { flex-shrink: 0; padding: 3px 8px; border: 1px solid #e4e4e7; border-radius: 5px; color: #52525b; background: #fafafa; font-size: 11px; white-space: nowrap; }
+.admin-shell .admin-list-message { margin-top: 22px; padding: 18px 0; color: #71717a; font-size: 13px; }
+.admin-retry { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 0; background: transparent; text-decoration: underline; font-size: 13px; }
+.admin-shell :is(button, a, input):focus-visible { outline-color: #52525b; }
+
+@media (max-width: 600px) {
+  .admin-heading { margin: 20px 0; }
+  .admin-heading h1 { font-size: 25px; }
+  .admin-invite-fields { flex-direction: column; }
+  .admin-invite-fields button { width: 100%; }
+  .admin-list-heading { gap: 10px; }
+  .admin-shell .admin-list-heading h2 { font-size: 17px; }
+  .admin-shell .admin-users li { flex-wrap: wrap; gap: 6px 12px; }
+  .admin-user-email { flex-basis: 100%; }
+  .admin-shell .admin-notice { padding: 13px; }
+}

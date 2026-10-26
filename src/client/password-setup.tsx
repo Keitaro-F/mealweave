@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { createClient } from '@supabase/supabase-js';
 import { ArrowRight, Check, Utensils } from 'lucide-react';
 import { browserSupabase } from './api';
-import { clearPasswordFlow, parsePasswordCallback, PASSWORD_PATH, savePassword, startPasswordFlow, type PasswordIdentity } from './password-flow';
+import { clearPasswordFlow, parsePasswordCallback, PASSWORD_PATH, savePasswordWithSession, startPasswordFlow, type PasswordIdentity } from './password-flow';
 
 export function PasswordSetup() {
   const [identity, setIdentity] = useState<PasswordIdentity | null>(null);
@@ -37,7 +38,11 @@ export function PasswordSetup() {
     setBusy(true); setError('');
     try {
       const client = browserSupabase(); if (!client) throw new Error('クラウドに接続できません。');
-      await savePassword(client.auth, identity, password, confirmation);
+      await savePasswordWithSession(client.auth, () => createClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)!,
+        { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: `mealweave-password-operation-${crypto.randomUUID()}` } },
+      ).auth, identity, password, confirmation);
       try { clearPasswordFlow(window.sessionStorage); } catch { /* No secrets are stored in this marker. */ }
       setPassword(''); setConfirmation(''); setSaved(true);
     } catch (e) { setError(e instanceof Error ? e.message : '通信できませんでした。もう一度お試しください。'); }

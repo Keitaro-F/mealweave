@@ -22,7 +22,7 @@ iPhone・PCで使う食事・栄養管理アプリ。本人と身内15〜20人�
 
 **公開状況（2026年10月26日 JST）:** Web版・Supabase DBは本番配置済み。本人が指定した新しいメールアドレスで、管理画面からアカウントとパスワードを作成し、本人ログインとChatGPTの接続承認まで確認済みです。一般新規登録・匿名ログインは無効。旧招待先の未使用アカウントは残っており、停止は本人承認待ちです。
 
-**メール送信の制限:** 現在はSupabase標準SMTPを使用しており、組織のTeamメンバー以外へは認証メールを送れません。現在のアプリ用アドレスへのパスワード再設定メールは未対応です。送信元候補は`fuelmetry@gmail.com`ですが、所有確認・SMTP設定・送信テストは未完了です。一般宛先への送信には別途custom SMTPの設定が必要です。パスワードは本人が管理し、会話やGitには保存しません。
+**メール送信の設定:** Supabaseのcustom SMTP設定を保存・有効化済みです。送信元は`Fuelmetry <fuelmetry1@gmail.com>`、SMTPは`smtp.gmail.com:587`、ユーザー名は`fuelmetry1@gmail.com`です。2026年10月26日、本番のパスワード再設定APIで受付成功し、送信元Gmailの送信済み一覧で再設定メール1通を確認、宛先での受信も本人が確認済みです。新規招待から本人のパスワード設定までの一連の動作は未検証です。パスワードは本人が管理し、会話やGitには保存しません。
 
 **ChatGPT連携の確認状況:** OAuth接続、食品検索、下書き作成、Web確認画面は実機確認済み。本人が保存した食事をWeb画面とChatGPTの読取で確認できています。公式ページで使われる`?prompt=`形式で、食事記録用の文章が入った通常Chatの入力欄を直接開けます。プラグインを明示選択しない新規会話からもFuelmetryの読取が呼ばれることを確認しました。個々の会話でツールが選ばれない場合は`@Fuelmetry`を選ぶ案内を残しています。
 
@@ -107,6 +107,18 @@ Supabase Free＋Vercel Hobbyを利用しています。有料プラン・追加�
 2. VercelのHobbyプロジェクトでNext.js・Node 24系を選び、Production環境に`NEXT_PUBLIC_SUPABASE_URL`と`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`をビルド前に設定します。これらはブラウザ用コードに埋め込まれるため、変更後は再デプロイが必要です。service_roleキーは使用しません。CLI公開では`.vercelignore`でアプリとビルド設定だけをアップロードし、Git経由では`.gitignore`によるDB・環境変数の除外を維持します。
 3. `NUTRILOG_LOCAL_MODE=false`、`APP_URL=https://アプリのホスト名`を設定します。Supabase AuthのSite URLも同じ値にします。まずWebログインと保存・再読込・別端末同期・所有者分離を確認します。
 4. 個人の食事データを入れる前に、テスト記録でmigration/RLS・競合制御を検証します。本番JWTによる操作検証は本人の初回ログイン後に実施します。
+
+## 身内を招待する
+
+管理者でログインし、画面上部の「ユーザー招待」から `/admin/invitations` を開きます。相手のメールアドレスを入力して送信すると、相手は招待メールのリンクから12文字以上のパスワードを設定できます。招待画面の一覧はメールの確認状況を示し、パスワード設定完了を示すものではありません。ChatGPTとの接続は各ユーザーで別途設定が必要です。
+
+- 管理者は `supabase/functions/_shared/admin-invitations.ts` の固定ユーザーIDで限定しています。通常ユーザー、匿名ユーザー、ChatGPTのOAuthトークン、ローカルモードでは招待できません。
+- Next.jsの管理者APIとSupabase Edge Function `fuelmetry-admin-invitations` の両方で本人と権限を検証します。Edge Functionの標準サーバー資格情報で招待するため、Vercelやブラウザへの管理用秘密鍵の追加は不要です。
+- 入力はメールアドレスのみ受け付け、権限や戻り先は指定できません。招待リンクの戻り先は本番の `/auth/password` に固定しています。
+- 未確認を含め、既存アカウントへの招待は再送しません。画面の多重クリックと同一実行環境内の並列送信を防止しますが、別の実行環境からの完全同時送信をまたぐ排他制御はありません。送信結果が不明な場合は一覧と受信メールを確認し、自動再送しません。
+- パスワード更新は操作ごとの独立セッションを使用し、別タブでアカウントが切り替わっても別のユーザーのパスワードを変更しません。
+
+Edge Functionのデプロイ対象は `supabase/functions/fuelmetry-admin-invitations/index.ts` と、その相対依存である `supabase/functions/_shared/admin-invitations.ts` です。`verify_jwt=true` を有効にし、関数内でも検証を行います。Supabaseの無料枠内で利用し、新たな有料サービスは使用しません。
 
 ## ChatGPT連携の利用と設定
 

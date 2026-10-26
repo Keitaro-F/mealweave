@@ -12,6 +12,9 @@ export type PasswordAuth = {
   getUser(): Promise<{ data: { user: User | null }; error: unknown }>;
   updateUser(attributes: { password: string }): Promise<{ data: { user: User | null }; error: unknown }>;
 };
+type PasswordSessionSource = {
+  getSession(): Promise<{ data: { session: { user: User; access_token: string; refresh_token: string } | null }; error: unknown }>;
+};
 type Storage = Pick<globalThis.Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 /** Only the standard Supabase invite/recovery fragment is accepted. */
@@ -93,4 +96,19 @@ export async function savePassword(auth: PasswordAuth, identity: PasswordIdentit
     if (code === 'same_password') throw new Error('現在と異なるパスワードを入力してください。');
     throw new Error('パスワードを設定できませんでした。リンクの有効期限や接続を確認してください。');
   }
+}
+
+/** Bind verification and update to one operation's session, never shared storage. */
+export async function savePasswordWithSession(source: PasswordSessionSource, createAuth: () => PasswordAuth, identity: PasswordIdentity, password: string, confirmation: string): Promise<void> {
+  validatePassword(password, confirmation);
+  const current = await source.getSession();
+  const session = current.data.session;
+  if (current.error || !session || session.user.id !== identity.userId) throw new Error('ログイン状態が変わりました。メールのリンクを開き直してください。');
+  // Copy credentials before any further await. The operation client must have
+  // persistence, automatic refresh, and URL session detection disabled.
+  const tokens = { access_token: session.access_token, refresh_token: session.refresh_token };
+  const auth = createAuth();
+  const result = await auth.setSession(tokens);
+  if (result.error || result.data.session?.user.id !== identity.userId) throw new Error('ログイン状態を確認できませんでした。メールのリンクを開き直してください。');
+  await savePassword(auth, identity, password, confirmation);
 }
