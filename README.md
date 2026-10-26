@@ -98,7 +98,7 @@ Supabase OAuth 2.1 Serverを利用します。公式案内では現在全プラ�
 
 [ChatGPTのMealWeave接続ページ](https://chatgpt.com/plugins/plugin_asdk_app_6ade918ccaa48191a2259f9c5e2e1aba)で接続済みです。追加の有料APIは使用していません。
 
-1. ChatGPTの通常会話で`@MealWeave`を選びます。
+1. MealWeaveホームの「ChatGPTで食事を入力」→ 開いたプラグインページの「チャットで試す」を選びます。ChatGPTの通常会話で`@MealWeave`を候補から選んでも使えます。`/connect`に入力から保存までの案内があります。
 2. 食べた日・食事区分・食品と分量を文章で伝え、下書きの作成を依頼します。
 3. 返された確認リンクを開き、MealWeaveに同じ本人アカウントでログインします。
 4. 食品・分量・栄養値を確認し、Web画面の保存ボタンで確定します。ChatGPTで下書きを作った時点では食事履歴に保存されません。
