@@ -1,0 +1,50 @@
+.notifications-shell { max-width: 760px; }
+.notifications-shell .support-back { gap: 7px; }
+.notifications-heading { margin: 23px 0 26px; }
+.notifications-heading > span { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #71717a; }
+.notifications-heading h1 { margin: 7px 0 13px; font-size: 29px; font-weight: 650; letter-spacing: -.7px; }
+.notifications-heading > p { max-width: 520px; color: #71717a; font-size: 14px; line-height: 1.85; }
+.notifications-shell .support-card h2 { font-weight: 600; }
+.notifications-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.notifications-card-heading h2 { margin: 0; }
+.notifications-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid #e4e4e7; background: #fafafa; border-radius: 6px; color: #52525b; font-size: 12px; white-space: nowrap; }
+.notifications-time-form { margin: 27px 0; padding: 24px 0; border-top: 1px solid #e4e4e7; border-bottom: 1px solid #e4e4e7; }
+.notifications-time-form label { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 12px; font-size: 14px; font-weight: 500; }
+.notifications-time-form label span { margin-left: 5px; color: #71717a; font-size: 12px; font-weight: 400; }
+.notifications-time-fields { display: flex; flex-wrap: wrap; gap: 10px; }
+.notifications-time-fields input { width: 155px; min-width: 0; min-height: 46px; padding: 8px 12px; border: 1px solid #d4d4d8; border-radius: 7px; background: #fff; color: #27272a; font: inherit; font-size: 18px; color-scheme: light; }
+.notifications-time-fields input:disabled { background: #f4f4f5; color: #71717a; }
+.notifications-shell .notifications-time-form > p { margin: 10px 0 0; font-size: 12px; }
+.notifications-device-status { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 23px; }
+.notifications-device-status > svg { flex-shrink: 0; margin-top: 2px; color: #71717a; }
+.notifications-device-status strong { font-size: 14px; font-weight: 500; }
+.notifications-shell .notifications-device-status p { margin: 5px 0 0; font-size: 13px; }
+.notifications-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.notifications-shell .notifications-note { margin: 20px 0 0; padding: 15px 17px; border: 1px solid #d4d4d8; border-radius: 8px; background: #f4f4f5; font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; }
+.notifications-note strong { font-size: 14px; font-weight: 600; }
+.notifications-shell .notifications-note p { margin: 5px 0 0; font-size: 13px; }
+.notifications-retry { display: inline-flex; align-items: center; min-height: 44px; margin-top: 5px; padding: 8px 0; background: transparent; color: #3f3f46; text-decoration: underline; text-underline-offset: 3px; font-size: 13px; cursor: pointer; }
+.notifications-shell .notifications-main > small { margin-top: 23px; }
+.notifications-devices { padding: 0 !important; margin: 20px 0 0; list-style: none; border-top: 1px solid #e4e4e7; }
+.notifications-shell .notifications-devices li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 0; padding: 15px 0; border-bottom: 1px solid #e4e4e7; }
+.notifications-devices button { font-size: 12px; padding: 8px 12px; }
+.notifications-empty { color: #71717a; font-size: 13px; line-height: 1.8; padding: 0 4px; }
+.notifications-help summary { min-height: 44px; padding: 12px 0; cursor: pointer; font-size: 14px; color: #52525b; }
+.notifications-help .notifications-note + details { margin-top: 14px; }
+.notifications-help details > ul { margin: 10px 0 0; }
+.notifications-help li strong { color: #3f3f46; font-weight: 600; }
+.notifications-shell .notifications-help li p { margin: 5px 0 16px; font-size: 13px; }
+.notifications-shell :is(button, a, input, summary):focus-visible { outline-color: #52525b; }
+.notifications-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+@media (max-width: 600px) {
+  .notifications-heading h1 { font-size: 26px; }
+  .notifications-heading { margin-bottom: 22px; }
+  .notifications-shell .support-card { padding: 24px 20px; }
+  .notifications-shell .support-card h2 { font-size: 17px; }
+  .notifications-card-heading { gap: 10px; }
+  .notifications-actions { flex-direction: column; }
+  .notifications-actions > button { width: 100%; }
+  .notifications-time-fields { gap: 9px; }
+  .notifications-time-fields input { flex: 1; width: 135px; }
+  .notifications-shell .notifications-note { padding: 13px; }
+}

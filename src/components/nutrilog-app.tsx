@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { ArrowDownToLine, ArrowLeft, ArrowRight, ArrowUpRight, BookMarked, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Coffee, Flame, Leaf, Loader2, Plus, Search, Settings2, ShieldCheck, Sparkles, Sun, Sunset, Trash2, Utensils, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowLeft, ArrowRight, ArrowUpRight, Bell, BookMarked, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Coffee, Flame, Leaf, Loader2, Plus, Search, Settings2, ShieldCheck, Sparkles, Sun, Sunset, Trash2, Utensils, X } from 'lucide-react';
 import { apiFetch } from '@/client/api';
 import { MyFoodPicker, MyFoodsManager } from './my-foods';
 import { chatgptEntryUrl } from '@/lib/chatgpt';
@@ -93,6 +93,7 @@ export default function NutriLogApp({ chatgptConfigured = false }: { chatgptConf
           <a className="active" href="#daily-record">記録</a>
           <button className="my-food-nav" onClick={() => setMyFoodsOpen(true)}><BookMarked size={16} />マイ食品</button>
           <button onClick={() => setGoalsOpen(true)} disabled={!state}><Settings2 size={16} />目標設定</button>
+          <Link href="/notifications" aria-label="通知設定" title="通知設定" style={{ minWidth: 44 }}><Bell size={16} /></Link>
           <Link href="/connect" aria-label="ChatGPTの使い方"><CircleHelp size={16} /><span>ChatGPTの使い方</span></Link>
           <button title="記録を書き出す" aria-label="記録をJSONで書き出す" onClick={downloadExport} disabled={exportBusy || !state}>{exportBusy ? <Loader2 size={17} className="spin" /> : <ArrowDownToLine size={17} />}<span>書き出し</span></button>
         </nav>

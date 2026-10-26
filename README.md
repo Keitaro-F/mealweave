@@ -32,7 +32,27 @@ iPhone・PCで使う食事・栄養管理アプリ。本人と身内15〜20人�
 
 **残作業:** 新URLでの本人による再ログイン・ChatGPT再接続・読取確認、別端末・iPhone実機での同期とE2E確認。
 
-通知、週・月集計、写真、音声、在庫・レシピ、目標の自動提案は今回の実装範囲外です。
+週・月集計、写真、音声、在庫・レシピ、目標の自動提案は今回の実装範囲外です。
+
+## 食事記録の通知
+
+ホームの「通知設定」から、ユーザーごとに毎日の通知時刻を設定できます。**初期状態は全ユーザーOFF**で、画面を開くだけでは通知の許可を求めません。時刻は日本時間で、初期表示は21:00です。「この端末で通知をオンにする」を本人が押して許可すると、次に迎える指定時刻から通知します。時刻変更だけではOFFからONになりません。
+
+- iPhone・iPadはiOS/iPadOS 16.4以降で、Safariの共有→「ホーム画面に追加」→追加したアイコンから開き、ログインして通知をオンにします。
+- AndroidのChrome、Mac・Windowsの対応ブラウザでも設定できます。受け取る端末ごとに許可が必要です。1人5端末まで登録でき、全端末のOFFと個別の登録解除ができます。
+- 文面は「今日の食事を入力してください。」です。タップするとFuelmetryの対象日を開きます。個別の食事内容・栄養値は通知に含みません。「記録完了」「食事なし」の日は送信しません。
+- ログアウト時はそのブラウザの購読を解除します。再ログイン後は再度ONにしてください。他アカウントへログインする前にも古いブラウザ購読を解除します。
+- OSの通知制限・省電力・通信状況で遅延や未達があり得ます。過去日をまとめて送信しません。重複を避けるため、送信結果が不明な場合の自動再送はしません。
+
+構成は標準Web Push（VAPID）＋Service Worker＋Supabase Cron/pg_net/Edge Functionsです。Firebaseのプロジェクト・SDKや有料通知サービスは追加していません。Chromeの内部配送はGoogleのPushサービスを使います。Vercel HobbyのCronは1日1回・時刻精度に制限があるため、毎分の対象確認はSupabase側で行い、対象がある時だけEdge Functionを呼びます。20人が毎日使う規模は既存の無料枠内を想定しています。DB容量・通信量などはアプリ全体の利用枠と共有です。
+
+通知のDB定義は`20261026130549_push_reminders.sql`、送信関数は`fuelmetry-push-dispatch`です。VAPID秘密鍵とスケジューラー専用トークンはSupabase Vaultの`fuelmetry_push_config`に保存し、Webには公開鍵だけを返します。設定JSONのキーは`publicKey/privateKey/subject/dispatchToken/projectUrl/appUrl`です。秘密値はGitや公開環境変数に保存しません。Edgeの`verify_jwt=false`は専用Bearerトークンで関数内認証を行うためで、未認証の送信は拒否します。Web用の設定RPCは本人の通常ログインのみ許可し、ChatGPTのOAuthトークンからの変更を拒否します。
+
+送信履歴は端末のハッシュ・日付・結果だけを保持し、7日超で削除します。食事のコピーは作りません。通知用Cronの実行ログも7日超で整理します。privateテーブルはRLS有効・直接権限なし、設定RPCは本人確認・所有者絞り込み付きのSECURITY DEFINERです。Supabase Advisorの[SECURITY DEFINER警告](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable)と[RLSポリシーなしの情報](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy)は、この限定RPC経由の構成を確認済みです。
+
+検証は`npm test`、型チェック、本番ビルド、DenoでのEdge関数の型確認、ネットワークを禁止した実暗号化＋モック送信で行っています。SQL回帰テストは使い捨てのPGliteで`node tests/run-push-reminders-sql.mjs <PGliteのindex.js>`を実行します。Vault・pg_net・Cronはそのテスト内のみスタブです。本番への実通知や本人のON操作は代行せず、端末への到達確認は本人の手動試験で行います。
+
+手動試験は、当日が未記録または記録中の状態で、数分後の時刻を選んでONにしてください。必要なら試験後に希望時刻へ戻すかOFFにします。今日すでに通知を受け取った端末は、時刻を変更しても同日には再送しません。
 
 ## ローカルで起動
 

@@ -17,5 +17,5 @@
     "paths": { "@/*": ["./src/*"] }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", ".next/dev/types/**/*.ts"],
-  "exclude": ["node_modules", "supabase/functions/fuelmetry-admin-invitations/index.ts"]
+  "exclude": ["node_modules", "supabase/functions/fuelmetry-admin-invitations/index.ts", "supabase/functions/fuelmetry-push-dispatch/index.ts"]
 }

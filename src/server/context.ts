@@ -1,9 +1,9 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { resolve } from 'node:path';
 import { HttpError, type Store } from './store';
 import { SupabaseStore } from './supabase-store';
 
-export type RequestContext = { store: Store; userId: string; mode: 'local' | 'supabase' };
+export type RequestContext = { store: Store; userId: string; mode: 'local' | 'supabase'; client?: SupabaseClient };
 const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]']);
 let localStore: Store | undefined;
 
@@ -50,7 +50,7 @@ export async function getRequestContext(request: Request, options: { allowOAuth?
     // Accept the equivalent singleton form without allowing other audiences.
     const webAudience = claims.aud === 'authenticated' || (Array.isArray(claims.aud) && claims.aud.length === 1 && claims.aud[0] === 'authenticated');
     if (claims.client_id || !webAudience) throw new HttpError(403, 'Web画面で確認して保存してください。');
-    return { store: new SupabaseStore(client, data.user.id), userId: data.user.id, mode: 'supabase' };
+    return { store: new SupabaseStore(client, data.user.id), userId: data.user.id, mode: 'supabase', client };
   }
   // Partial cloud configuration must never silently select the local account.
   if (url || key) throw new HttpError(503, '認証サービスの設定が不完全です。');

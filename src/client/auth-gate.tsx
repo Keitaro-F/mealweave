@@ -5,6 +5,7 @@ import { Utensils, ArrowRight, LogOut, LockKeyhole } from 'lucide-react';
 import { browserSupabase } from './api';
 import { passwordCallbackRedirect } from './password-flow';
 import { AdminLink } from './admin-link';
+import { beginPushLogout, disconnectPushDevice, endPushLogout } from './push-device';
 
 export function AuthGate({ children, local = false }: { children: ReactNode; local?: boolean }) {
   const [ready, setReady] = useState(local);
@@ -41,6 +42,9 @@ export function AuthGate({ children, local = false }: { children: ReactNode; loc
     event.preventDefault(); if (!supabase || busy) return;
     setBusy(true); setError('');
     try {
+      // An expired previous account may still own this browser's push subscription.
+      // Revoke it before allowing a different account to log in.
+      await disconnectPushDevice();
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) setError('ログインできませんでした。メールアドレスとパスワードを確認してください。');
     } catch { setError('通信に失敗しました。接続を確認してください。'); }
@@ -48,9 +52,15 @@ export function AuthGate({ children, local = false }: { children: ReactNode; loc
   }
   if (local && !supabase) return <>{children}</>;
   if (!ready) return <div className="support-loading" role="status">Fuelmetry を開いています…</div>;
-  if (sessionUserId) return <Fragment key={sessionUserId}><div className="support-session"><LockKeyhole size={12} /><span>プライベートな食事記録</span><AdminLink /><button onClick={async () => {
-    const result = await supabase!.auth.signOut(); if (result.error) setError('ログアウトできませんでした。');
-  }}><LogOut size={13} />ログアウト</button></div>{error && <p role="alert">{error}</p>}{children}</Fragment>;
+  if (sessionUserId) return <Fragment key={sessionUserId}><div className="support-session"><LockKeyhole size={12} /><span>プライベートな食事記録</span><AdminLink /><button disabled={busy} onClick={async () => {
+    if (busy) return;
+    beginPushLogout(); setBusy(true); setError('');
+    try {
+      await disconnectPushDevice();
+      const result = await supabase!.auth.signOut(); if (result.error) setError('ログアウトできませんでした。');
+    } catch (reason) { setError(reason instanceof Error ? reason.message : 'ログアウトできませんでした。'); }
+    finally { endPushLogout(); setBusy(false); }
+  }}><LogOut size={13} />ログアウト</button></div>{error && <p role="alert">{error}</p>}{busy ? <p role="status">ログアウトしています…</p> : children}</Fragment>;
   return <main className="support-shell"><div className="support-brand"><Utensils size={22} />Fuelmetry</div>
     <section className="support-card support-login"><h1>ログイン</h1>
     {supabase ? <><form onSubmit={login}>
