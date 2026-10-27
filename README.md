@@ -197,6 +197,16 @@ values ('登録したクライアントID', 'https://アプリのホスト名/ap
 
 MCPは`search_foods`、`search_my_foods`、`save_my_food`、`get_day`、`register_meal`、`update_meal`、`prepare_meal`、`prepare_correction`の8ツールを公開します。削除ツールはありません。下書きURLは不透明なUUIDで、食事文やトークンを含みません。閲覧には同じユーザーでのログインが必要で、24時間で失効します。通常のWeb APIはOAuthクライアントのトークンを拒否し、DBの書込RPCは登録済みクライアント・resource・aud・role・scopeを検査して食事の登録・訂正とマイ食品保存を許可します。
 
+### 食品検索から登録する場合
+
+`search_foods`の各候補には、そのまま登録用に使える`mealItem`を含めます。食品名と生・調理後の状態を照合し、実際に食べた重量と実測・推定の区分を確認してから使います。候補の重量は目安で、実際の摂取量を確定するものではありません。
+
+食事の`foodId`には検索で確認したカタログID、または`custom`だけを指定します。カタログにない食品は`foodId: "custom"`と`customFood`をセットで送り、栄養値を100g当たりに換算します。Webで確認した出典や本人の栄養表示を使い、不明な成分は`null`のままにします。`search_foods`は未登録食品用のテンプレートも返します。マイ食品のUUIDは食品そのものを訂正するときに使い、食事登録には`search_my_foods`が返した`mealItem`を使います。
+
+入力検証で止まった場合は、エラー内の項目位置・食品ID・修正案内を確認します。`INPUT_REJECTED_BEFORE_SAVE`または`writeAttempted: false`は、その呼び出しでは保存処理を実行していないことを示します。以前の試行にも保存結果不明がなければ、入力を修正し、新しい`requestId`で再送できます。以前の通信エラーや応答不明がある場合、この情報だけで過去の未保存を判断してはいけません。履歴を確認し、必要な再試行は元の内容と`requestId`で行います。
+
+ツールの説明や入力仕様を変更した後は、サーバーを本番反映し、ChatGPTのFuelmetry接続画面で「Refresh」を実行してから新しい会話で確認します。これはOAuth接続の解除・再作成ではありません。[公式の更新手順](https://developers.openai.com/plugins/deploy/connect-chatgpt#refresh-metadata)
+
 ## データ・設計の一次資料
 
 - [文科省 食品成分データベース](https://fooddb.mext.go.jp/)（各食品の個別URLをカタログに保存）
