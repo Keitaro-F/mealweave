@@ -6,7 +6,7 @@ iPhone・PCで使う食事・栄養管理アプリ。本人と身内15〜20人�
 
 表示名はMealWeaveからFuelmetryへ変更しました。2026年10月26日、本番URLもFuelmetry名に揃えるため、既存のVercelプロジェクトに無料ドメイン `fuelmetry.vercel.app` を追加し、所有確認が成功しました。GitHubリポジトリ名・Vercel内部プロジェクト名 `mealweave-keitaro`・Supabaseプロジェクト名は維持しています。作業フォルダ名、`NUTRILOG_`環境変数、DBの`nutrilog_`識別子も互換性のため維持しています。
 
-**URL移行について:** 2026年10月27日、新URLでの本人ログイン・ChatGPT再接続・読取を確認し、旧ドメイン `mealweave-keitaro.vercel.app` を既存Vercelプロジェクトから削除しました。Project Domainsは `fuelmetry.vercel.app` のみで、新URLのHTTP 200と旧URLのHTTP 404（`DEPLOYMENT_NOT_FOUND`）を確認済みです。食事データとアカウントは引き続き同じSupabaseプロジェクトに保存します。他の利用者も新URLでは同じFuelmetryアカウントで再ログインし、既存のChatGPT接続を新しいMCP URL `https://fuelmetry.vercel.app/api/mcp` で作り直して接続を承認してください。本人の旧プラグインは「Fuelmetry（旧URL）」へ改名して残しており、アンインストールは未実施です。新しい「Fuelmetry」を選んで利用してください。以下の実機確認済みの記録は、特記のない限り旧URLでの移行前の確認です。
+**URL移行について:** 2026年10月27日、新URLでの本人ログイン・ChatGPT再接続・読取を確認し、旧ドメイン `mealweave-keitaro.vercel.app` を既存Vercelプロジェクトから削除しました。Project Domainsは `fuelmetry.vercel.app` のみで、新URLのHTTP 200と旧URLのHTTP 404（`DEPLOYMENT_NOT_FOUND`）を確認済みです。食事データとアカウントは引き続き同じSupabaseプロジェクトに保存します。他の利用者も新URLでは同じFuelmetryアカウントで再ログインし、既存のChatGPT接続を新しいMCP URL `https://fuelmetry.vercel.app/api/mcp` で作り直して接続を承認してください。本人の旧プラグイン「Fuelmetry（旧URL）」は、本人の許可を受けてアンインストール済みです。新しい「Fuelmetry」を選んで利用してください。以下の実機確認済みの記録は、特記のない限り旧URLでの移行前の確認です。
 
 ## 実装済み
 
@@ -30,7 +30,7 @@ iPhone・PCで使う食事・栄養管理アプリ。本人と身内15〜20人�
 
 **保存方針（2026年10月26日変更）:** 本人の依頼により、ChatGPTからの通常の食事入力はWeb確認なしの直接保存へ変更。曖昧な分量・日付・訂正対象は会話で確認し、任意の下書きツールも維持します。ChatGPT側の権限確認は独立しています。
 
-**残作業:** 他の利用者の新URLへの再接続、新URLでの無料ChatGPTアカウント・書込操作の検証、別端末・iPhone実機での同期とE2E確認。本人の「Fuelmetry（旧URL）」プラグインのアンインストールは本人返答待ちです。
+**残作業:** 他の利用者の新URLへの再接続、新URLでの無料ChatGPTアカウント・書込操作の検証、別端末・iPhone実機での同期とE2E確認。本人の「Fuelmetry（旧URL）」プラグインのアンインストールは完了しています。
 
 週・月集計、写真、音声、在庫・レシピ、目標の自動提案は今回の実装範囲外です。
 
