@@ -6,7 +6,7 @@ iPhone・PCで使う食事・栄養管理アプリ。本人と身内15〜20人�
 
 表示名はMealWeaveからFuelmetryへ変更しました。2026年10月26日、本番URLもFuelmetry名に揃えるため、既存のVercelプロジェクトに無料ドメイン `fuelmetry.vercel.app` を追加し、所有確認が成功しました。GitHubリポジトリ名・Vercel内部プロジェクト名 `mealweave-keitaro`・Supabaseプロジェクト名は維持しています。作業フォルダ名、`NUTRILOG_`環境変数、DBの`nutrilog_`識別子も互換性のため維持しています。
 
-**URL移行について:** 旧URL [https://mealweave-keitaro.vercel.app](https://mealweave-keitaro.vercel.app) も既存プロジェクトのURLとして保持します。新URLでは同じFuelmetryアカウントで再ログインしてください。既存のChatGPT接続は、新しいMCP URL `https://fuelmetry.vercel.app/api/mcp` で作り直して接続を承認する必要があります。食事データとアカウントは引き続き同じSupabaseプロジェクトに保存します。新URLでの本人のログイン・ChatGPT再接続・読み取りの手動試験は未完了です。以下の実機確認済みの記録は、特記のない限り旧URLでの移行前の確認です。
+**URL移行について:** 2026年10月27日、新URLでの本人ログイン・ChatGPT再接続・読取を確認し、旧ドメイン `mealweave-keitaro.vercel.app` を既存Vercelプロジェクトから削除しました。Project Domainsは `fuelmetry.vercel.app` のみで、新URLのHTTP 200と旧URLのHTTP 404（`DEPLOYMENT_NOT_FOUND`）を確認済みです。食事データとアカウントは引き続き同じSupabaseプロジェクトに保存します。他の利用者も新URLでは同じFuelmetryアカウントで再ログインし、既存のChatGPT接続を新しいMCP URL `https://fuelmetry.vercel.app/api/mcp` で作り直して接続を承認してください。本人の旧プラグインは「Fuelmetry（旧URL）」へ改名して残しており、アンインストールは未実施です。新しい「Fuelmetry」を選んで利用してください。以下の実機確認済みの記録は、特記のない限り旧URLでの移行前の確認です。
 
 ## 実装済み
 
@@ -22,15 +22,15 @@ iPhone・PCで使う食事・栄養管理アプリ。本人と身内15〜20人�
 - SQLite永続化、JSONエクスポート、Supabase保存アダプタとSQL/RLS。
 - ChatGPT用MCP（食品検索・日別読取・直接登録／訂正・任意の確認用下書き）、OAuth認可画面。
 
-**公開状況（2026年10月26日 JST）:** Web版・Supabase DBは本番配置済み。移行前の旧URLで、本人が指定した新しいメールアドレスのアカウントとパスワードを管理画面から作成し、本人ログインとChatGPTの接続承認まで確認済みです。新URLでの本人による手動試験はこれからです。一般新規登録・匿名ログインは無効。旧招待先の未使用アカウントは残っており、停止は本人承認待ちです。
+**公開状況（2026年10月27日 JST）:** Web版・Supabase DBは本番配置済み。移行前の旧URLで、本人が指定した新しいメールアドレスのアカウントとパスワードを管理画面から作成しました。新URLでも本人ログインとChatGPTの接続承認・読取を確認済みです。一般新規登録・匿名ログインは無効。旧招待先の未使用アカウントは残っており、停止は本人承認待ちです。
 
 **メール送信の設定:** Supabaseのcustom SMTP設定を保存・有効化済みです。送信元は`Fuelmetry <fuelmetry1@gmail.com>`、SMTPは`smtp.gmail.com:587`、ユーザー名は`fuelmetry1@gmail.com`です。2026年10月26日、本番のパスワード再設定APIで受付成功し、送信元Gmailの送信済み一覧で再設定メール1通を確認、宛先での受信も本人が確認済みです。新規招待も本人が許可したテスト用アドレスへ1通送信し、受信と招待リンクから対象アカウントのパスワード設定画面への遷移を確認済みです。本人からパスワード設定完了の報告を受け、一般ユーザーとして食事画面へ進めることを実機確認しました。パスワードは本人が管理し、会話やGitには保存しません。
 
-**ChatGPT連携の確認状況:** 移行前の旧URLでOAuth接続、食品検索、下書き作成、Web確認画面は実機確認済み。本人が保存した食事をWeb画面とChatGPTの読取で確認できています。公式ページで使われる`?prompt=`形式で、食事記録用の文章が入った通常Chatの入力欄を直接開けます。プラグインを明示選択しない新規会話からもFuelmetryの読取が呼ばれることを確認しました。個々の会話でツールが選ばれない場合は`@Fuelmetry`を選ぶ案内を残しています。新しいMCP URLでの本人による再接続・読取確認は未完了です。
+**ChatGPT連携の確認状況:** 移行前の旧URLでOAuth接続、食品検索、下書き作成、Web確認画面は実機確認済み。本人が保存した食事をWeb画面とChatGPTの読取で確認できています。公式ページで使われる`?prompt=`形式で、食事記録用の文章が入った通常Chatの入力欄を直接開けます。プラグインを明示選択しない新規会話からもFuelmetryの読取が呼ばれることを移行前に確認しました。個々の会話でツールが選ばれない場合は`@Fuelmetry`を選ぶ案内を残しています。2026年10月27日、新しいMCP URLでOAuth再接続に成功し、最新OAuthセッションが本人のアカウントに紐づくことをDBで確認しました。Chromeの新規会話で新しい「Fuelmetry」を選択し、`get_day(2026-10-26)`で食事4件を読み取れています。
 
 **保存方針（2026年10月26日変更）:** 本人の依頼により、ChatGPTからの通常の食事入力はWeb確認なしの直接保存へ変更。曖昧な分量・日付・訂正対象は会話で確認し、任意の下書きツールも維持します。ChatGPT側の権限確認は独立しています。
 
-**残作業:** 新URLでの本人による再ログイン・ChatGPT再接続・読取確認、別端末・iPhone実機での同期とE2E確認。
+**残作業:** 他の利用者の新URLへの再接続、新URLでの無料ChatGPTアカウント・書込操作の検証、別端末・iPhone実機での同期とE2E確認。本人の「Fuelmetry（旧URL）」プラグインのアンインストールは本人返答待ちです。
 
 週・月集計、写真、音声、在庫・レシピ、目標の自動提案は今回の実装範囲外です。
 
@@ -117,7 +117,7 @@ Next.js App Router・React・TypeScriptを使用。初期画面は通常のCSS�
 
 Supabase Free＋Vercel Hobbyを利用しています。有料プラン・追加オプションは契約していません。
 
-- Vercel: `keitaro-fs-projects/mealweave-keitaro`、Node 24、Next.js、関数リージョン`hnd1`。公開URLは `https://fuelmetry.vercel.app`。内部プロジェクト名と旧URLは保持します。
+- Vercel: `keitaro-fs-projects/mealweave-keitaro`、Node 24、Next.js、関数リージョン`hnd1`。公開URLは `https://fuelmetry.vercel.app`。内部プロジェクト名は維持し、旧Project Domain `mealweave-keitaro.vercel.app` は2026年10月27日に削除済みです。
 - Supabase: 組織`Keitaro Fujita`、プロジェクト`MealWeave`（`sskfaeoyoymavwgydxym`）、東京リージョン。
 - `001_nutrilog.sql`〜`003_mcp_direct_save.sql`は適用済み。003は直接保存のRPC許可条件を更新します。本番では専用の一時ユーザーを使ったトランザクションで登録・訂正・再送・競合・所有者分離・OAuthの操作制限を確認し、全変更をROLLBACK済みです。**作成済みDBへ001を再実行しないでください。**
 - 追加migration `20261026035053_my_foods_retention_and_date_range.sql`も本番適用済み。マイ食品・範囲取得・補助データの整理を追加しました。pg_cron 1.6.4と有効な日次ジョブを確認し、整理関数の手動実行も成功。既存食事5件・処理記録9件・下書き2件は維持されています。時刻による初回の自動実行はこれからです。
@@ -154,7 +154,7 @@ Supabase OAuth 2.1 Serverを利用します。公式案内では現在全プラ�
 
 初回は[ChatGPTのプラグイン](https://chatgpt.com/plugins)で「追加」→「カスタム MCP サーバーを追加」を開き、ガイドの設定を入力します。OAuthはユーザー定義のクライアントを使い、公開client ID、クライアントシークレット空欄、token endpoint auth `none`、既定scope `openid`、OIDC無効に設定します。作成後に自分のFuelmetryアカウントで接続を承認し、新しい会話で`@Fuelmetry`を候補から選び、読取テスト文を送ります。文字列を入力するだけではプラグインの選択にはなりません。Fuelmetry側のサーバー設定だけで、各人のChatGPTが接続済みとは表示しません。
 
-2026年10月26日、URL移行前に別の無料ChatGPTアカウントでカスタムMCP追加・OAuth接続・食事の読取に成功しました。その時点では同じFuelmetryアカウントへの従来のChatGPT接続でも読取できることを確認しました。これは旧MCP URLでの確認であり、新しい `https://fuelmetry.vercel.app/api/mcp` での本人の手動接続試験は未完了です。無料アカウントでの書込操作とiPhone実機での接続作成も未検証で、メニューの提供状況や利用上限はChatGPT側のプラン・アカウントに依存します。追加の有料APIは使用していません。
+2026年10月26日、URL移行前に別の無料ChatGPTアカウントでカスタムMCP追加・OAuth接続・食事の読取に成功しました。その時点では同じFuelmetryアカウントへの従来のChatGPT接続でも読取できることを確認しました。2026年10月27日には、新しい `https://fuelmetry.vercel.app/api/mcp` で本人の接続承認とChromeの新規会話からの読取に成功しました。別の無料ChatGPTアカウントでの新URL接続・読取、無料アカウントでの書込操作、iPhone実機での接続作成は未検証で、メニューの提供状況や利用上限はChatGPT側のプラン・アカウントに依存します。追加の有料APIは使用していません。
 
 1. Fuelmetryホームの「ChatGPTで食事を入力」で、記録用の文章が入った入力欄を直接開きます。ホームで選択している日付も文章に入ります。
 2. 食事区分・食品と分量を続けて入力し、送信します。
@@ -167,12 +167,12 @@ Supabase OAuth 2.1 Serverを利用します。公式案内では現在全プラ�
 
 保存前に内容を見たい場合は「下書きにして」と依頼すると`prepare_meal` / `prepare_correction`を使えます。こちらは従来どおりWeb確認URLから保存するまで食事履歴に入りません。
 
-現行の接続設定情報（秘密情報ではありません。新URLでの本人の接続確認は未完了）:
+現行の接続設定情報（秘密情報ではありません。2026年10月27日に新URLでの本人の接続・読取を確認済み）:
 
 - MCP URL: `https://fuelmetry.vercel.app/api/mcp`
 - OAuth client ID: `282a5d58-dcf4-45bf-a47b-1ceb85cdb95f`
 - Client type: Public、token endpoint auth method: `none`、PKCE S256、scope: `openid`。クライアントシークレットなし。
-- 接続時にChatGPTの作成フォームで確認したcallback: `https://chatgpt.com/connector/oauth/5PEoCco15FPF`。接続を作り直す場合は表示される値を再確認し、必要ならSupabase側のこのクライアントを更新します。
+- 新URL用の「Fuelmetry」作成時に確認したcallback: `https://chatgpt.com/connector/oauth/vE4vdV15wf-M`。既存のPublic client IDへ追加済みです。旧接続用の `https://chatgpt.com/connector/oauth/5PEoCco15FPF` も登録には残していますが、旧MCP URLは利用できません。接続を作り直す場合は表示される値を再確認し、必要ならSupabase側のこのクライアントを更新します。
 - OAuth Serverは有効、Authorization Pathは`/oauth/consent`、動的クライアント登録は無効。ES256の公開署名鍵を確認済み。
 - Custom Access Token Hookは`public.nutrilog_access_token_hook`で有効になっていることを管理画面で確認済み。関数単体は本番DBで検証済み（対象clientのみresource/scope追加、通常Web claimsは不変）。本人のOAuth接続後、ChatGPTから認証付きMCPツールを呼び出して食品検索・下書き作成に成功しました。トークンそのものは取得・記載していません。
 
