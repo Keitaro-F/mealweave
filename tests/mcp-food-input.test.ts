@@ -104,6 +104,71 @@ test('MCP saves returned rice plus unknown custom breakfast foods once and prese
   } finally { await session.close(); store.close(); }
 });
 
+test('MCP preserves source-backed custom foods beside unknown foods and enriches the same meal later', async () => {
+  const store = new LocalStore(':memory:', 'owner'); const session = await connect(store);
+  try {
+    // All values, weights, and URLs below are synthetic fixtures, not nutrition guidance or fetched sources.
+    const natto: MealItemInput = {
+      ...custom('納豆（架空のテスト商品）', 45),
+      customFood: {
+        name: '納豆（架空のテスト商品）',
+        per100g: { energyKcal: 200, proteinG: 16, fatG: 10, carbsG: 12, fiberG: null, saltG: 0.2 },
+        sourceUrl: 'https://example.test/fixtures/natto-nutrition',
+      },
+    };
+    const soup = { ...custom('味噌汁（テスト用・栄養不明）', 180), quantityBasis: 'estimated' as const };
+    const input = {
+      ...meal([natto, soup]),
+      notes: '架空のテスト出典: 納豆は100g当たりの値。味噌汁の量はテスト用の推定量、栄養は不明。',
+    };
+    const args = { requestId: randomUUID(), meal: input };
+    const first = success<{ status: string; meal: Meal; summary: Summary }>(await session.client.callTool({ name: 'register_meal', arguments: args }));
+    assert.equal(first.status, 'saved');
+    assert.deepEqual(first.meal.items.map(item => item.customFood), input.items.map(item => item.customFood));
+    assert.deepEqual(first.meal.items.map(item => [item.grams, item.quantityBasis]), [[45, 'weighed'], [180, 'estimated']]);
+    assert.equal(first.meal.items[0].source.url, natto.customFood!.sourceUrl);
+    assert.equal(first.meal.notes, input.notes);
+    assert.deepEqual(first.meal.items[0].nutrients, { energyKcal: 90, proteinG: 7.2, fatG: 4.5, carbsG: 5.4, fiberG: null, saltG: 0.09 });
+    assert.deepEqual(first.meal.items[1].nutrients, EMPTY_NUTRIENTS);
+    assert.deepEqual(first.summary, {
+      totals: { energyKcal: 90, proteinG: 7.2, fatG: 4.5, carbsG: 5.4, fiberG: null, saltG: 0.09 },
+      knownCounts: { energyKcal: 1, proteinG: 1, fatG: 1, carbsG: 1, fiberG: 0, saltG: 1 }, itemCount: 2,
+    });
+    assert.deepEqual(success(await session.client.callTool({ name: 'register_meal', arguments: args })), first);
+    const day = success<{ meals: Meal[]; summary: Summary }>(await session.client.callTool({ name: 'get_day', arguments: { date: input.date } }));
+    assert.deepEqual(day.meals, [first.meal]); assert.deepEqual(day.summary, first.summary);
+
+    const enriched = {
+      ...input,
+      items: [natto, {
+        ...soup,
+        customFood: {
+          name: soup.customFood!.name,
+          per100g: { energyKcal: 50, proteinG: 3, fatG: 2, carbsG: 5, fiberG: 1, saltG: 0.8 },
+          sourceUrl: 'https://example.test/fixtures/miso-soup-nutrition',
+        },
+      }],
+      notes: `${input.notes} 架空の味噌汁の出典に基づく概算を追記。100g当たりの値で換算。`,
+    };
+    const updateArgs = { requestId: randomUUID(), mealId: day.meals[0].id, revision: day.meals[0].revision, meal: enriched };
+    const updated = success<{ status: string; meal: Meal; summary: Summary }>(await session.client.callTool({ name: 'update_meal', arguments: updateArgs }));
+    assert.equal(updated.status, 'saved'); assert.equal(updated.meal.id, first.meal.id);
+    assert.equal(updated.meal.revision, day.meals[0].revision + 1);
+    assert.deepEqual(updated.meal.items[0], first.meal.items[0]);
+    assert.deepEqual(updated.meal.items[1].customFood, enriched.items[1].customFood);
+    assert.equal(updated.meal.items[1].source.url, enriched.items[1].customFood!.sourceUrl);
+    assert.equal(updated.meal.notes, enriched.notes);
+    assert.deepEqual(updated.summary, {
+      totals: { energyKcal: 180, proteinG: 12.6, fatG: 8.1, carbsG: 14.4, fiberG: 1.8, saltG: 1.53 },
+      knownCounts: { energyKcal: 2, proteinG: 2, fatG: 2, carbsG: 2, fiberG: 1, saltG: 2 }, itemCount: 2,
+    });
+    assert.deepEqual(success(await session.client.callTool({ name: 'update_meal', arguments: updateArgs })), updated);
+    const finalDay = success<{ meals: Meal[]; summary: Summary }>(await session.client.callTool({ name: 'get_day', arguments: { date: input.date } }));
+    assert.deepEqual(finalDay.meals, [updated.meal]); assert.deepEqual(finalDay.summary, updated.summary);
+    assert.equal((await store.exportData()).meals.length, 1);
+  } finally { await session.close(); store.close(); }
+});
+
 test('MCP rejects invented/catalog-mismatched IDs and saved-food UUIDs before any meal or draft write', async () => {
   const store = new ObservedStore(':memory:', 'owner'); const session = await connect(store);
   try {
